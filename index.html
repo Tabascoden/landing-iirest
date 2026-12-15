@@ -1,256 +1,187 @@
 <!doctype html>
 <html lang="ru">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description"
-    content="iiRest - два продукта для управления рестораном: ИИ-аналитик ресторана в MAX за 6 000 ₽/мес и контроль закупок со сравнением цен поставщиков." />
-  <meta name="theme-color" content="#4f46e5" />
-  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
-  <meta name="googlebot" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
-  <meta name="yandex" content="index,follow,max-snippet:-1,max-image-preview:large" />
-  <link rel="canonical" href="https://iirest.ru/" />
-  <link rel="alternate" type="text/markdown" href="https://iirest.ru/llms.txt" title="LLMs (RU+EN)" />
-  <link rel="alternate" type="text/markdown" href="https://iirest.ru/llms-en.txt" title="LLMs (EN)" />
-  <link rel="alternate" hreflang="ru-RU" href="https://iirest.ru/" />
-  <link rel="alternate" hreflang="x-default" href="https://iirest.ru/" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="icon" type="image/png" href="favicon.png" sizes="120x120" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload"
-    href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap"
-    as="style" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet" />
-  </noscript>
-  <link rel="stylesheet" href="site.css?v=20260608-products" />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="iiRest" />
-  <meta property="og:locale" content="ru_RU" />
-  <meta property="og:title" content="iiRest - ИИ-аналитик ресторана и контроль закупок" />
-  <meta property="og:description"
-    content="ИИ-аналитик ресторана в MAX отвечает по данным ресторана, а iiRest Закупки сравнивает цены поставщиков и показывает переплату." />
-  <meta property="og:url" content="https://iirest.ru/" />
-  <meta property="og:image" content="https://iirest.ru/hero-dashboard.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:alt" content="Интерфейс iiRest для контроля данных ресторана" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="iiRest - ИИ-аналитик ресторана и контроль закупок" />
-  <meta name="twitter:description"
-    content="ИИ-аналитик ресторана в MAX отвечает по данным ресторана, а iiRest Закупки сравнивает цены поставщиков и показывает переплату." />
-  <meta name="twitter:image" content="https://iirest.ru/hero-dashboard.png" />
-
-  <title>iiRest - ИИ-аналитик ресторана и контроль закупок</title>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аутсорсинг закупок для ресторанов — персональный закупщик iiRest</title>
+<meta name="description" content="Закупщик iiRest ведёт заказы, контролирует поставки и проводит накладные. Ориентировочная стоимость — 60 000–90 000 ₽ в месяц">
+<link rel="canonical" href="https://iirest.ru/">
+<meta name="theme-color" content="#193856">
+<link rel="icon" href="/assets/landing/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/landing/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/landing/apple-touch-icon.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="iiRest">
+<meta property="og:title" content="Аутсорсинг закупок для ресторанов — персональный закупщик iiRest">
+<meta property="og:description" content="Закупщик iiRest ведёт заказы, контролирует поставки и проводит накладные. Ориентировочная стоимость — 60 000–90 000 ₽ в месяц">
+<meta property="og:url" content="https://iirest.ru/">
+<meta property="og:image" content="https://iirest.ru/assets/landing/procurement-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/geologica.woff2" as="font" crossorigin>
+<link rel="stylesheet" href="/assets/css/landing.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Аутсорсинг закупок для ресторанов — персональный закупщик iiRest",
+  "description": "Закупщик iiRest ведёт заказы, контролирует поставки и проводит накладные. Ориентировочная стоимость — 60 000–90 000 ₽ в месяц",
+  "url": "https://iirest.ru/",
+  "image": "https://iirest.ru/assets/landing/procurement-og.png",
+  "provider": {
     "@type": "Organization",
     "name": "iiRest",
     "url": "https://iirest.ru/",
-    "logo": "https://iirest.ru/logo.svg",
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "contactType": "customer support",
-      "email": "dkruglov@outlook.com",
-      "availableLanguage": ["ru"]
+    "logo": "https://iirest.ru/assets/landing/iirest.svg",
+    "telephone": "+79055173391"
+  },
+  "offers": {
+    "@type": "Offer",
+    "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "minPrice": 60000,
+      "maxPrice": 90000,
+      "priceCurrency": "RUB",
+      "unitText": "месяц"
     }
   }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Линейка продуктов iiRest",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "ИИ-аналитик ресторана",
-        "url": "https://iirest.ru/agent/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "iiRest Закупки",
-        "url": "https://iirest.ru/zakupki/"
-      }
-    ]
-  }
-  </script>
-  <!-- Yandex.Metrika counter -->
-  <script type="text/javascript">
-    (function (m, e, t, r, i, k, a) {
-      m[i] = m[i] || function () {
-        (m[i].a = m[i].a || []).push(arguments);
-      };
-      m[i].l = 1 * new Date();
-      for (var j = 0; j < document.scripts.length; j++) {
-        if (document.scripts[j].src === r) return;
-      }
-      k = e.createElement(t);
-      a = e.getElementsByTagName(t)[0];
-      k.async = 1;
-      k.src = r;
-      a.parentNode.insertBefore(k, a);
-    })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-    ym(105886469, "init", {
-      clickmap: true,
-      trackLinks: true,
-      accurateTrackBounce: true,
-      webvisor: true,
-      trackHash: true,
-      ecommerce: "dataLayer"
-    });
-  </script>
-  <!-- /Yandex.Metrika counter -->
+}</script>
+<script src="/assets/js/lead-config.js" defer></script>
+<script src="/assets/js/procurement.js" defer></script>
+<script src="/assets/js/lead-form.js" defer></script>
 </head>
+<body data-flow="consultation" data-version="procurement-v2">
+<a class="skip-link" href="#main">К основному содержимому</a>
 
-<body>
-  <noscript>
-    <div><img src="https://mc.yandex.ru/watch/105886469" style="position:absolute; left:-9999px;" alt="" /></div>
-  </noscript>
-  <header class="site-header">
-    <div class="container nav">
-      <a class="brand" href="index.html" aria-label="iiRest">
-        <img src="logo.svg" alt="" width="32" height="32" decoding="async" />
-        iiRest
-      </a>
-      <nav class="menu" aria-label="Основная навигация">
-        <a href="index.html" aria-current="page">Продукты</a>
-        <a href="agent/index.html">ИИ-аналитик</a>
-        <a href="zakupki/index.html">Закупки</a>
-        <a href="contact/index.html">Контакты</a>
-      </nav>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label="iiRest — главная"><img src="/assets/landing/iirest.svg" width="142" height="40" alt="iiRest"></a>
+    <nav>
+<a href="#example">Примеры решений</a><a href="#process">Как работаем</a><a data-cross href="/audit/">Бесплатный аудит</a>
+</nav>
+    <a class="tel" data-contact="phone" data-placement="header" href="tel:+79055173391"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M7 3H4C1 5 4 12 8 16S19 23 21 20V16L16 14 14 16C11 15 9 13 8 10L10 8 8 3Z" stroke-linejoin="round"></path></svg>+7 (905) 517-33-91</a>
+    <a class="button smallbtn" href="#consultation" data-cta="header">Обсудить закупки</a>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap cover">
+    <div class="offer">
+      <p class="kicker"><span></span>Аутсорсинг закупок</p>
+      <h1>Персональный<br>закупщик<br>для ресторана</h1>
+      <p class="intro">Закрепим за вами опытного закупщика без найма в штат. Он примет заявку кухни, сравнит цены в iiRest и договорится с поставщиками.</p>
+      <p class="rate" id="formats"><strong>60 000–90 000 ₽</strong> в месяц <span>ориентировочно</span></p>
+<form id="consultation" data-lead-form data-form="procurement-consultation" data-canonical="https://iirest.ru/" method="post" novalidate>
+  <fieldset hidden disabled>
+    <label for="contact">Телефон или Telegram</label>
+    <div class="entry"><input id="contact" name="contact" type="text" placeholder="+7 900 000-00-00 или @username" required maxlength="120" aria-describedby="contact-error" data-ym-disable-keys>
+    <button class="button" type="submit">Обсудить закупки</button></div>
+    <div id="contact-error" class="field-error"></div>
+    <label class="agree"><input type="checkbox" name="consent" required aria-describedby="consent-error" data-ym-disable-keys><span>Согласен на <span data-privacy-link>обработку персональных данных</span> для ответа на запрос</span></label>
+    <div id="consent-error" class="field-error"></div>
+    <p class="hint">Свяжемся с вами, чтобы обсудить задачи и стоимость сопровождения.</p>
+  </fieldset>
+  <div class="form-status" role="status"></div>
+  <div class="actions"><a class="button open-links" data-cta="hero" href="#channels">Обсудить закупки <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="21"><path d="M3 12h17M14 5l7 7-7 7"></path></svg></a><a href="#process">Как это работает ↓</a></div>
+  <div id="channels" tabindex="-1"><p class="form-fallback">Обсудить закупки можно по телефону, в Telegram или по почте</p><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="form">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="form">dkruglov@outlook.com</a><a href="https://t.me/tabascoden" data-contact="telegram" data-placement="form" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></div></div>
+</form>
     </div>
-  </header>
-
-  <main>
-    <section class="hero products-hero" id="products">
-      <div class="container hero-simple">
-        <h1 class="hero-title">iiRest — умные инструменты для ресторана</h1>
-
-        <div class="product-grid hero-products home-product-grid" aria-label="Текущие продукты iiRest">
-          <a class="product-card product-showcase featured product-card-link" href="agent/index.html"
-            data-track-goal="home_product_agent">
-            <h3>ИИ-аналитик ресторана</h3>
-            <p>Больше не нужно каждый раз открывать отчеты и искать данные. Напишите вопрос в чат - ИИ-аналитик сам
-              найдет данные в вашей учетной системе, подсветит проблемы и предложит решения</p>
-            <ul>
-              <li>Работает в MAX и других мессенджерах.</li>
-              <li>Подключается к iiko, r_keeper, Saby Presto или вашей системе.</li>
-              <li>Присылает сводки, запускает проверки и напоминает о задачах.</li>
-            </ul>
-            <span class="product-card-cta">Подробнее</span>
-          </a>
-
-          <a class="product-card product-showcase featured product-card-link" href="zakupki/index.html"
-            data-track-goal="home_product_zakupki">
-            <h3>Закупки без переплат</h3>
-            <p>Собирайте цены поставщиков в одном месте, сравнивайте их в понятной матрице и принимайте решение по
-              реальной выгоде, а не вручную по десяткам файлов и кабинетов.</p>
-            <ul>
-              <li>Единое сравнение Excel, сайтов и личных кабинетов.</li>
-              <li>Экономия и переплата считаются автоматически.</li>
-              <li>Аналитика по поставщикам, точкам и сотрудникам.</li>
-            </ul>
-            <span class="product-card-cta">Подробнее</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section alt compact">
-      <div class="container">
-        <div class="section-header">
-          <h2>Готовим к запуску</h2>
-          <p>Расширяем линейку профильных помощников для ежедневных задач ресторана.</p>
-        </div>
-
-        <div class="upcoming-grid home-upcoming-grid">
-          <article class="upcoming-card">
-            <h3>Ассистент закупщика</h3>
-            <p>Примет заявку, проверит остатки, соберёт оптимальную корзину, отправит заказы поставщикам и поможет
-              разобраться с накладными.</p>
-          </article>
-
-          <article class="upcoming-card">
-            <h3>Ассистент маркетолога</h3>
-            <p>Проанализирует продажи, спрос, чеки и акции, найдёт инсайты и поможет планировать рекламные кампании и
-              креативы.</p>
-          </article>
-        </div>
-
-        <div class="home-upcoming-actions">
-          <a class="btn primary" href="contact/index.html" data-track-goal="home_pilot_contact">Хочу участвовать в пилоте →</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand"><strong>iiRest</strong> © 2026</div>
-      <div class="footer-links">
-        <a href="mailto:dkruglov@outlook.com" data-track-goal="contact_email">dkruglov@outlook.com</a>
-        <a href="https://t.me/tabascoden" target="_blank" rel="noopener noreferrer"
-          data-track-goal="contact_telegram">Telegram</a>
-        <a href="https://max.ru/u/f9LHodD0cOJpI81NPVc5_l0T62eCSPDfkmxLUmDs4HoEdcl6RTxsCxSdbXw" target="_blank"
-          rel="noopener noreferrer" data-track-goal="contact_max">MAX</a>
-        <a href="https://app.iirest.ru/legal/public-offer" target="_blank" rel="noopener noreferrer"
-          data-track-goal="legal_offer">Публичная
-          оферта</a>
-        <a href="https://app.iirest.ru/legal/user-agreement" target="_blank"
-          rel="noopener noreferrer" data-track-goal="legal_user_agreement">Пользовательское соглашение</a>
-        <a href="https://app.iirest.ru/legal/privacy-policy" target="_blank" rel="noopener noreferrer"
-          data-track-goal="legal_privacy">Политика
-          конфиденциальности</a>
-      </div>
+    <div class="visual">
+      <img class="portrait" fetchpriority="high" src="/assets/landing/buyer.webp" alt="Специалист сравнивает предложения поставщиков. Иллюстрация создана с помощью ИИ.">
+      <a class="snapshot" href="#example">
+<div class="head"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-width="2" viewBox="0 0 22 22" width="20"><path d="M3 18V9M9 18V4M15 18v-6M21 18V7"></path></svg>
+     Сравнение корзин<small>Условный пример</small></div>
+<div class="metric">Поставщик А <b>7 000 ₽</b></div>
+<div class="metric">Поставщик Б <b>6 700 ₽</b></div>
+<div class="chosen"><svg aria-hidden="true" height="20" viewBox="0 0 22 22" width="20"><circle cx="11" cy="11" fill="currentColor" r="10"></circle><path d="m6 11 3.3 3.3 6.7-7" fill="none" stroke="white" stroke-width="2"></path></svg>Выбор закупщика <b>6 400 ₽</b></div>
+</a>
     </div>
-  </footer>
-  <script>
-    (function () {
-      var counterId = 105886469;
+  </div>
+</section>
+<section class="proof"><div class="wrap facts">
+<div><strong>10+ лет</strong><p>опыта команды<br>в ресторанном бизнесе</p></div>
+<div><strong>iiRest</strong><p>собственная платформа<br>сравнения цен и корзин</p></div>
+<div><strong>iiko, Presto, r_keeper</strong><p>работаем с данными<br>вашей системы учёта</p></div>
+</div></section>
 
-      function trackGoal(goal, params) {
-        if (!goal || typeof ym !== "function") return;
-        try {
-          ym(counterId, "reachGoal", goal, params || {});
-        } catch (error) {
-          // noop
-        }
-      }
+<section class="wrap block" id="example">
+<p class="kicker"><span></span>Задачи кухни</p>
+<h2>Как закупщик принимает решения</h2>
+<div aria-label="Выбрать пример" class="switch" hidden role="group">
+<button aria-controls="compare" aria-pressed="true">Выбор поставщика</button>
+<button aria-controls="stock" aria-pressed="false">Риск дефицита</button>
+<button aria-controls="late" aria-pressed="false">Недовоз</button>
+</div>
+<div aria-live="polite" class="examples">
+<article id="compare">
+<div class="story">
+<h3>Одна заявка кухни, два заказа</h3>
+<p>На завтра шефу нужны 10 кг томатов и 6 кг моцареллы. У двух поставщиков одинаковые продукты и условия доставки. Платформа сравнивает цены по каждой позиции и по всей заявке.</p>
+<p>Закупщик проверяет, что каждый заказ проходит по минимальной сумме и оба поставщика успеют к нужному часу.</p>
+<p class="decision"><b>Решение закупщика</b>Томаты заказать у А, моцареллу у Б. Вместе на 300 ₽ дешевле, чем заказать всё у Б.</p>
+</div>
+<div class="panel">
+<div class="label">Сумма за весь объём <small>Условный пример</small></div>
+<table><thead><tr><th scope="col">Заявка шефа</th><th scope="col">А</th><th scope="col">Б</th><th scope="col">Выбор</th></tr></thead><tbody>
+<tr><th scope="row">Томаты, 10 кг</th><td class="best" data-label="У поставщика А">2 200 ₽</td><td data-label="У поставщика Б">2 500 ₽</td><td data-label="Заказ закупщика">А · 2 200 ₽</td></tr>
+<tr><th scope="row">Моцарелла, 6 кг</th><td data-label="У поставщика А">4 800 ₽</td><td class="best" data-label="У поставщика Б">4 200 ₽</td><td data-label="Заказ закупщика">Б · 4 200 ₽</td></tr>
+<tr><th scope="row">Вся заявка</th><td data-label="У поставщика А">7 000 ₽</td><td data-label="У поставщика Б">6 700 ₽</td><td data-label="Заказ закупщика"><strong>6 400 ₽</strong></td></tr></tbody></table>
 
-      document.addEventListener("click", function (event) {
-        var target = event.target;
-        if (!(target instanceof Element)) return;
+</div>
+</article>
+<article id="stock">
+<div class="story"><h3>Сыра хватит только на три дня</h3><p>По данным учётной системы, на складе 12 кг моцареллы. При среднем расходе 4 кг в день запас закончится за два дня до следующей поставки.</p><p>Закупщик уточняет у шефа, сколько сыра понадобится с учётом бронирований и изменений в меню.</p>
+<p class="decision"><b>Решение закупщика</b>Договориться о более ранней поставке. Если перенести её нельзя, согласовать дозакупку.</p></div>
+<div class="panel">
+<div class="label">Моцарелла <small>Условный пример</small></div>
+<div class="metric">Остаток на складе <b>12 кг</b></div>
+<div class="metric">Средний расход <b>4 кг в день</b></div>
+<div class="days"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></div>
+<div class="metric">До следующей поставки <b>5 дней</b></div>
+<div class="total">Может не хватить <b>8 кг</b></div>
+</div>
+</article>
+<article id="late">
+<div class="story"><h3>Привезли часть заказа</h3><p>При приёмке команда ресторана заметила, что в поставке не хватает двух килограммов томатов. Кухня сообщает об этом закупщику.</p><p>Он сверяет заказ с фактической поставкой и узнаёт, успеет ли поставщик довезти продукты к началу смены.</p>
+<p class="decision"><b>Решение закупщика</b>Если поставщик не успевает, найти замену и согласовать её с шефом. В учёт внести фактически принятый объём.</p></div>
+<div class="panel">
+<div class="label">Приёмка томатов <small>Условный пример</small></div>
+<div class="metric">Заказ кухни <b>10 кг</b></div>
+<div class="metric">Принято рестораном <b>8 кг</b></div>
+<div class="total">Нужно довезти <b>2 кг</b></div>
+</div>
+</article>
+</div>
+</section>
 
-        var trackNode = target.closest("[data-track-goal]");
-        if (trackNode) {
-          trackGoal(trackNode.getAttribute("data-track-goal"), {
-            path: location.pathname
-          });
-        }
+<section id="scope" class="tech"><div class="wrap split">
+<div><p class="kicker"><span></span>Контроль закупок</p><h2>У кухни есть свой закупщик. У вас — доступ к каждой заявке</h2></div>
+<div><p>Шеф вводит новое блюдо — закупщик подбирает продукт и поставщика. Если кухня отказывается от товара на приёмке, закупщик организует срочную дозакупку.</p>
+<p>В iiRest вы видите заявку кухни, предложения и итоговые заказы. В отчёте за месяц можно сверить расходы, сравнить цены поставщиков и найти переплату.</p>
+<details><summary>Чем помогает ИИ-аналитик?</summary><p>Например, можно спросить, как менялись закупочные цены на молочные продукты. ИИ-аналитик помогает найти изменения по накладным. Закупщик проверяет, совпадают ли фасовка и условия, и обсуждает цену с поставщиком.</p></details></div>
+</div></section>
 
-        var appLink = target.closest("a[href^='https://app.iirest.ru']");
-        if (appLink) {
-          trackGoal("app_transition", {
-            href: appLink.getAttribute("href")
-          });
-        }
-      });
-    })();
-  </script>
+<section class="wrap block" id="process"><p class="kicker"><span></span>Порядок работы</p>
+<h2>От заявки шефа до накладной</h2><ol>
+<li><h3>Кухня передаёт заявку</h3><p>Что нужно, сколько и к какому сроку.</p></li>
+<li><h3>Закупщик размещает заказы</h3><p>Сравнивает корзины в iiRest и согласует поставки.</p></li>
+<li><h3>Ресторан принимает продукты</h3><p>Команда на месте проверяет количество и качество. Если чего-то не хватает, закупщик организует дозакупку.</p></li>
+<li><h3>Закупщик проводит накладную</h3><p>Вносит фактически принятую поставку в учётную систему ресторана.</p></li></ol><p class="note">Работаем удалённо. Порядок согласований и доступ к учётной системе определяем вместе с вами.</p></section>
+
+<section class="wrap final"><div><h2>Обсудим закупки вашего ресторана</h2>
+<p>Уточним, какие задачи вы хотите передать, и предложим формат работы и стоимость.</p></div>
+<a class="button" href="#consultation" data-cta="consulting">Обсудить закупки <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="21"><path d="M3 12h17M14 5l7 7-7 7"></path></svg></a></section>
+
+<section class="cross"><div class="wrap split"><h2>Хотите сначала проверить свои закупки?</h2><div><p>Разберём закупки за выбранный период и бесплатно сравним ваши цены с базой iiRest. Если складской учёт ведётся корректно, проверим запасы и списания.</p>
+<a data-cross="" href="/audit/"><strong>Как проходит бесплатный экспресс-аудит →</strong></a></div></div></section>
+
+</main>
+
+<footer><div class="wrap foot"><a class="logo" href="/" aria-label="iiRest — главная"><img src="/assets/landing/iirest.svg" width="142" height="40" alt="iiRest"></a><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="footer">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="footer">dkruglov@outlook.com</a><a href="https://t.me/tabascoden" data-contact="telegram" data-placement="footer" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></div>
+<a href="/contact/">Контакты</a>
+<a data-privacy-link href="https://app.iirest.ru/legal/privacy-policy">Обработка персональных данных</a></div>
+</footer>
 </body>
-
 </html>

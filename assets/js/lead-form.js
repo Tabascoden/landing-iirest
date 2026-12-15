@@ -1,0 +1,146 @@
+(function () {
+  'use strict';
+  const flow = document.body.dataset.flow || 'contact';
+  const config = window.iiRestLeadConfig || {};
+  const limits = { name: 100, contact: 120, company: 200, message: 1000 };
+  const failure = 'Не удалось подтвердить отправку. Попробуйте ещё раз или свяжитесь с нами напрямую';
+  const ready = config.enabled === true && /^https:\/\//.test(config.endpoint || '') && /^https:\/\//.test(config.privacyUrl || '') && Boolean(config.consentVersion) && config.deduplicationVerified === true;
+  if (/^https:\/\//.test(config.privacyUrl || '')) document.querySelectorAll('[data-privacy-link]').forEach(placeholder => {
+    const link = document.createElement('a');
+    link.textContent = placeholder.textContent;
+    link.href = config.privacyUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    placeholder.replaceWith(link);
+  });
+
+  function parseContact(value) {
+    if (/^[^\s@]+@[^\s@]+\.[^\s@.]+$/u.test(value)) return { email: value, phone: '' };
+    if (/^(?:@[a-zA-Z][a-zA-Z0-9_]{4,31}|(?:https?:\/\/)?t\.me\/[a-zA-Z][a-zA-Z0-9_]{4,31}\/?)$/i.test(value)) return { email: '', phone: '' };
+    if (/^\+?[\d\s().-]+$/.test(value)) {
+      const digits = value.replace(/\D/g, '');
+      if (digits.length >= 7 && digits.length <= 15) return { email: '', phone: value.startsWith('+') ? '+' + digits : '' };
+    }
+    return null;
+  }
+  function requestId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  document.querySelectorAll('[data-lead-form]').forEach(form => {
+    const fields = form.elements;
+    const fieldset = form.querySelector('fieldset');
+    const button = form.querySelector('[type="submit"]');
+    const buttonHTML = button.innerHTML;
+    const status = form.querySelector('.form-status');
+    let pending = false, submitted = false, started = false, attempted = false;
+    let fingerprint = '', id = '', createdAt = '', logicalSource = 'direct_form';
+    const edited = new Set();
+    const source = () => window.iiRest?.getSource() || 'direct_form';
+    const track = (event, params = {}) => window.iiRest?.track(flow + '_' + event, { cta_source: source(), ...params });
+
+    function validate(name) {
+      const input = fields.namedItem(name);
+      let error = '';
+      if (name === 'consent') {
+        if (!input.checked) error = 'Подтвердите согласие на обработку данных';
+      } else {
+        const value = input.value.trim();
+        if (value.length > limits[name]) error = 'Не больше ' + limits[name] + ' символов';
+        else if (name === 'contact' && flow !== 'contact' && !parseContact(value)) error = 'Укажите телефон или Telegram';
+        else if (name === 'contact' && !value) error = 'Укажите телефон, Telegram или email';
+        else if (name === 'contact' && !parseContact(value)) error = 'Проверьте контакт: укажите телефон, email или Telegram';
+      }
+      form.querySelector('#' + name + '-error').textContent = error;
+      input.setAttribute('aria-invalid', String(Boolean(error)));
+      return !error;
+    }
+    form.addEventListener('input', event => {
+      if (!ready || submitted) return;
+      if (!started && event.isTrusted) { started = true; track('form_start'); }
+      if (event.target.name) edited.add(event.target.name);
+      if (attempted && event.target.name) validate(event.target.name);
+    });
+    form.addEventListener('focusout', event => {
+      if (ready && edited.has(event.target.name)) validate(event.target.name);
+    });
+
+    // Registered even when unconfigured: never permit a native POST/GET fallback.
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!ready || pending || submitted) return;
+      attempted = true;
+      const names = [...Object.keys(limits), 'consent'];
+      const invalid = names.filter(name => fields.namedItem(name) && !validate(name));
+      if (invalid.length) {
+        const first = fields.namedItem(invalid[0]);
+        const details = first.closest('details');
+        if (details) details.open = true;
+        first.focus();
+        return;
+      }
+      const values = Object.fromEntries(Object.keys(limits).map(name => [name, fields.namedItem(name)?.value.trim() || '']));
+      const currentFingerprint = JSON.stringify(values);
+      if (currentFingerprint !== fingerprint) { fingerprint = currentFingerprint; id = requestId(); createdAt = new Date().toISOString(); logicalSource = source(); }
+      const utm = {};
+      const params = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(key => {
+        if (params.has(key)) utm[key] = params.get(key).trim().slice(0, 200);
+      });
+      const payload = {
+        source: 'iirest.ru', form: form.dataset.form, page: form.dataset.canonical,
+        landing_version: window.iiRest.version, request_id: id, cta_source: logicalSource,
+        ...values, ...parseContact(values.contact), consent: { accepted: true, version: config.consentVersion }, utm, createdAt
+      };
+      pending = true;
+      fieldset.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      button.textContent = 'Отправляем…';
+      status.className = 'form-status'; status.textContent = 'Отправляем заявку…';
+      track('submit_attempt', { cta_source: logicalSource });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      let errorType = 'network';
+      try {
+        const response = await fetch(config.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (![200, 201, 202].includes(response.status)) { errorType = 'server'; throw new Error('server'); }
+        errorType = 'invalid_response';
+        const result = await response.json();
+        if (!result || result.accepted !== true || typeof result.lead_id !== 'string' || !result.lead_id.trim()) throw new Error('invalid_response');
+        submitted = true;
+        fieldset.hidden = true;
+        status.className = 'form-status success';
+        status.setAttribute('tabindex', '-1');
+        status.textContent = {
+          consultation: 'Заявка принята. Свяжемся с вами, чтобы обсудить закупки ресторана',
+          audit: 'Заявка на аудит принята. Свяжемся с вами, чтобы согласовать период и способ передачи данных',
+          contact: 'Заявка принята. Свяжемся с вами, чтобы обсудить задачу'
+        }[flow];
+        status.focus();
+        track('submit_success', { cta_source: logicalSource });
+        document.dispatchEvent(new Event('lead:accepted'));
+      } catch (error) {
+        if (controller.signal.aborted) errorType = 'timeout';
+        status.className = 'form-status error';
+        status.textContent = flow !== 'contact'
+          ? 'Не удалось подтвердить отправку. Попробуйте ещё раз или напишите нам в Telegram'
+          : errorType === 'timeout' && config.deduplicationVerified
+          ? 'Ответ занимает больше времени. Попробуйте отправить ещё раз — повторную заявку не создадим'
+          : failure;
+        track('submit_error', { error_type: errorType, cta_source: logicalSource });
+      } finally {
+        clearTimeout(timer);
+        pending = false;
+        form.removeAttribute('aria-busy');
+        if (!submitted) { fieldset.disabled = false; button.innerHTML = buttonHTML; }
+      }
+    });
+    if (ready) {
+      fieldset.disabled = false;
+      fieldset.hidden = false;
+      form.querySelector('.form-fallback').hidden = true;
+      form.querySelector('.open-links')?.remove();
+    }
+  });
+})();
