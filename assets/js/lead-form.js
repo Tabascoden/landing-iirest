@@ -1,10 +1,11 @@
 (function () {
   'use strict';
-  const flow = document.body.dataset.flow || 'contact';
+  const pageFlow = document.body.dataset.flow || 'contact';
   const config = window.iiRestLeadConfig || {};
   const limits = { name: 100, contact: 120, company: 200, message: 1000 };
   const failure = 'Не удалось подтвердить отправку. Попробуйте ещё раз или свяжитесь с нами напрямую';
-  const ready = config.enabled === true && /^https:\/\//.test(config.endpoint || '') && /^https:\/\//.test(config.privacyUrl || '') && Boolean(config.consentVersion) && config.deduplicationVerified === true;
+  const maxWebhook = config.receiver === 'n8n-max';
+  const ready = config.enabled === true && /^https:\/\//.test(config.endpoint || '') && /^https:\/\//.test(config.privacyUrl || '') && Boolean(config.consentVersion) && (maxWebhook || config.deduplicationVerified === true);
   if (/^https:\/\//.test(config.privacyUrl || '')) document.querySelectorAll('[data-privacy-link]').forEach(placeholder => {
     const link = document.createElement('a');
     link.textContent = placeholder.textContent;
@@ -28,17 +29,41 @@
   }
 
   document.querySelectorAll('[data-lead-form]').forEach(form => {
+    let flow = pageFlow;
     const fields = form.elements;
     const fieldset = form.querySelector('fieldset');
     const button = form.querySelector('[type="submit"]');
     const buttonHTML = button.innerHTML;
     const status = form.querySelector('.form-status');
-    const draft = !ready && flow === 'consultation' && form.querySelector('a[href^="mailto:"]');
     let pending = false, submitted = false, started = false, attempted = false;
     let fingerprint = '', id = '', createdAt = '', logicalSource = 'direct_form';
     const edited = new Set();
     const source = () => window.iiRest?.getSource() || 'direct_form';
     const track = (event, params = {}) => window.iiRest?.track(flow + '_' + event, { cta_source: source(), ...params });
+    const auditHint = form.querySelector('#audit-hint');
+    if (auditHint) {
+      form.addEventListener('lead:mode', event => {
+        const audit = event.detail === 'audit';
+        if (pending || audit === (flow === 'audit')) return;
+        flow = audit ? 'audit' : pageFlow;
+        form.dataset.form = 'procurement-' + flow;
+        form.querySelector('#callback-time').hidden = audit;
+        fields.message.disabled = audit;
+        fields.message.required = !audit;
+        auditHint.hidden = !audit;
+        if (submitted) form.reset();
+        submitted = attempted = started = false;
+        fingerprint = '';
+        edited.clear();
+        fieldset.hidden = !ready;
+        fieldset.disabled = fieldset.hidden;
+        status.textContent = '';
+        status.className = 'form-status';
+        form.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+        form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+        button.innerHTML = buttonHTML;
+      });
+    }
 
     function validate(name) {
       const input = fields.namedItem(name);
@@ -56,21 +81,21 @@
       return !error;
     }
     form.addEventListener('input', event => {
-      if ((!ready && !draft) || submitted) return;
+      if (!ready || submitted) return;
       if (!started && event.isTrusted) { started = true; track('form_start'); }
       if (event.target.name) edited.add(event.target.name);
       if (attempted && event.target.name) validate(event.target.name);
     });
     form.addEventListener('focusout', event => {
-      if ((ready || draft) && edited.has(event.target.name)) validate(event.target.name);
+      if (ready && edited.has(event.target.name)) validate(event.target.name);
     });
 
     // Registered even when unconfigured: never permit a native POST/GET fallback.
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if ((!ready && !draft) || pending || submitted) return;
+      if (!ready || pending || submitted) return;
       attempted = true;
-      const names = draft ? ['contact', 'message'] : [...Object.keys(limits), 'consent'];
+      const names = [...Object.keys(limits), 'consent'];
       const invalid = names.filter(name => fields.namedItem(name) && !validate(name));
       if (invalid.length) {
         const first = fields.namedItem(invalid[0]);
@@ -80,12 +105,7 @@
         return;
       }
       const values = Object.fromEntries(Object.keys(limits).map(name => [name, fields.namedItem(name)?.value.trim() || '']));
-      if (draft) {
-        const body = 'Контакт: ' + values.contact + '\r\nУдобное время для связи: ' + values.message;
-        status.textContent = 'Отправьте письмо в почтовом приложении. Если почта не открылась, позвоните нам.';
-        location.href = draft.href + '?subject=' + encodeURIComponent('Связаться со мной') + '&body=' + encodeURIComponent(body);
-        return;
-      }
+      if (flow === 'audit') values.message = '';
       const currentFingerprint = JSON.stringify(values);
       if (currentFingerprint !== fingerprint) { fingerprint = currentFingerprint; id = requestId(); createdAt = new Date().toISOString(); logicalSource = source(); }
       const utm = {};
@@ -98,6 +118,14 @@
         landing_version: window.iiRest.version, request_id: id, cta_source: logicalSource,
         ...values, ...parseContact(values.contact), consent: { accepted: true, version: config.consentVersion }, utm, createdAt
       };
+      if (maxWebhook) {
+        // The existing MAX workflow reads the original form names and message.
+        payload.form = flow === 'audit' ? 'contact' : 'zakupki-consult';
+        payload.message = flow === 'audit'
+          ? 'Заявка на бесплатный экспресс-аудит'
+          : 'Консультация по закупкам. Удобное время для связи: ' + values.message;
+        if (!payload.email && !payload.phone) payload.phone = values.contact.replace(/\D/g, '');
+      }
       pending = true;
       fieldset.disabled = true;
       form.setAttribute('aria-busy', 'true');
@@ -109,15 +137,27 @@
       let errorType = 'network';
       try {
         const response = await fetch(config.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-        if (![200, 201, 202].includes(response.status)) { errorType = 'server'; throw new Error('server'); }
+        if (!response.ok || response.redirected) { errorType = 'server'; throw new Error('server'); }
         errorType = 'invalid_response';
-        const result = await response.json();
-        if (!result || result.accepted !== true || typeof result.lead_id !== 'string' || !result.lead_id.trim()) throw new Error('invalid_response');
+        const text = (await response.text()).trim();
+        let result;
+        if (maxWebhook) {
+          if (text.startsWith('<')) throw new Error('html_response');
+          if (text && !/^ok$/i.test(text)) {
+            result = JSON.parse(text);
+            if (!result || result.error || result.accepted === false || result.success === false || result.ok === false) {
+              throw new Error('rejected');
+            }
+          }
+        } else {
+          result = JSON.parse(text);
+          if (![200, 201, 202].includes(response.status) || result?.accepted !== true || typeof result.lead_id !== 'string' || !result.lead_id.trim()) throw new Error('invalid_response');
+        }
         submitted = true;
         fieldset.hidden = true;
         status.className = 'form-status success';
         status.setAttribute('tabindex', '-1');
-        status.textContent = {
+        status.textContent = maxWebhook ? (flow === 'audit' ? 'Заявка на экспресс-аудит отправлена.' : 'Заявка отправлена. Свяжемся с вами в указанное время.') : {
           consultation: 'Заявка принята. Свяжемся с вами в указанное время.',
           audit: 'Заявка на аудит принята. Свяжемся с вами, чтобы согласовать период и способ передачи данных',
           contact: 'Заявка принята. Свяжемся с вами, чтобы обсудить задачу'
@@ -141,11 +181,7 @@
         if (!submitted) { fieldset.disabled = false; button.innerHTML = buttonHTML; }
       }
     });
-    if (draft) {
-      form.querySelector('.agree').remove();
-      form.querySelector('.hint').hidden = false;
-    }
-    if (ready || draft) {
+    if (ready) {
       fieldset.disabled = false;
       fieldset.hidden = false;
       form.querySelector('.form-fallback').hidden = true;

@@ -22,8 +22,11 @@
   // Keep the contact links inline until the form handler has checked its configuration.
   let contactDialog;
   document.addEventListener('DOMContentLoaded', () => {
-    if (flow !== 'consultation' || !formSection || !document.querySelector('.open-links')
-        || !window.HTMLDialogElement?.prototype.showModal) return;
+    if (flow !== 'consultation' || !formSection || !document.querySelector('.open-links')) return;
+    if (!window.HTMLDialogElement?.prototype.showModal) {
+      openAuditLink();
+      return;
+    }
     contactDialog = document.createElement('dialog');
     contactDialog.setAttribute('aria-labelledby', 'dialog-title');
     contactDialog.innerHTML = '<button class="close" aria-label="Закрыть">×</button><h2 id="dialog-title">Как и когда с вами лучше связаться?</h2>';
@@ -37,7 +40,12 @@
           event.clientY < box.top || event.clientY > box.bottom) contactDialog.close();
     });
     document.querySelectorAll('[data-cta]').forEach(link => link.setAttribute('aria-haspopup', 'dialog'));
+    openAuditLink();
   });
+  function openAuditLink() {
+    if (location.hash === '#audit') document.querySelector('[data-cta="audit"]')?.click();
+  }
+  window.addEventListener('hashchange', openAuditLink);
 
   function updateSticky() {
     if (!sticky || !heroButton || !formSection) return;
@@ -63,30 +71,27 @@
     toggle.hidden = false;
   }
 
-  const query = new URLSearchParams(location.search);
-  document.querySelectorAll('[data-cross]').forEach(link => {
-    const url = new URL(link.href);
-    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-      if (query.has(key)) url.searchParams.set(key, query.get(key).trim().slice(0, 200));
-    }
-    link.href = url.href;
-  });
-
+  const viewedForms = new Set();
   document.addEventListener('click', event => {
-    const cross = event.target.closest('[data-cross]');
-    if (cross) track(flow === 'audit' ? 'audit_to_service_click' : 'audit_link_click',
-      { placement: cross.closest('footer') ? 'footer' : cross.closest('header') ? 'header'
-        : cross.closest('.hero') ? 'hero' : 'cross' });
-    if (event.target.closest('[data-lead-form] [type=submit]')) {
-      track(flow + '_cta_click', { placement: 'form', cta_source: source });
-    }
+    if (event.target.closest('a.app-login')) track('app_transition', { placement: 'header' });
     const cta = event.target.closest('[data-cta]');
     if (cta && formSection) {
-      source = allowedSources.has(cta.dataset.cta) ? cta.dataset.cta : 'direct_form';
-      track(flow + '_cta_click', { cta_source: source });
+      if (!formSection.hasAttribute('aria-busy')) {
+        source = allowedSources.has(cta.dataset.cta) ? cta.dataset.cta : 'direct_form';
+        formSection.dispatchEvent(new CustomEvent('lead:mode', { detail: source }));
+      }
+      const audit = source === 'audit';
+      const mode = audit ? 'audit' : flow;
+      // Opening /#audit programmatically is a view, not a button click.
+      if (event.isTrusted) track(mode + '_cta_click', { cta_source: source });
+      if (!viewedForms.has(mode) && formSection.querySelector('#contact:enabled')) {
+        viewedForms.add(mode);
+        track(mode + '_form_view', { placement: 'form', cta_source: source });
+      }
       event.preventDefault();
       setMenu(false);
       if (contactDialog) {
+        contactDialog.querySelector('h2').textContent = audit ? 'Бесплатный экспресс-аудит' : 'Как и когда с вами лучше связаться?';
         contactDialog.showModal();
         formSection.querySelector('.success, #contact:enabled, #channels').focus();
         return;
@@ -102,7 +107,7 @@
       history.replaceState(null, '', '#' + formSection.id);
     }
     const contact = event.target.closest('[data-contact]');
-    if (contact && ['phone', 'email'].includes(contact.dataset.contact)) {
+    if (contact && ['phone', 'email', 'max'].includes(contact.dataset.contact)) {
       track('contact_' + contact.dataset.contact, { placement: contact.dataset.placement || 'form' });
     }
   });
@@ -120,19 +125,6 @@
   document.addEventListener('focusout', scheduleSticky);
   document.addEventListener('lead:accepted', () => { accepted = true; updateSticky(); });
   updateSticky();
-
-  function observeOnce(marker, goal, placement) {
-    if (!marker || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        track(goal, { placement });
-        observer.disconnect();
-      }
-    });
-    observer.observe(marker);
-  }
-  observeOnce(document.querySelector('[data-lead-form]'), flow + '_form_view', 'form');
-  observeOnce(document.querySelector('#report'), 'audit_report_view', 'report');
 
   // No Webvisor or automatic link/query capture on pages collecting personal data.
   // Goals use an explicit allowlist above; canonical URL excludes arbitrary queries.

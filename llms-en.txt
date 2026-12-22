@@ -1,24 +1,20 @@
-# iiRest — restaurant procurement service
+# iiRest — restaurant procurement
 
-> Remote procurement outsourcing: an assigned specialist, team support and iiRest's own comparison system. For restaurants hiring a procurement specialist for the first time or replacing one.
+> iiRest provides remote purchasing support for restaurants. A dedicated specialist collects kitchen requests, compares supplier offers, places orders and monitors deliveries. Restaurant staff receive and inspect the goods.
 
-## Services
-- Procurement outsourcing: approximately RUB 40,000–90,000 per month.
-- Includes requisitions and orders, products and suppliers, shortages and substitutions, entering invoices into the accounting system within agreed access, inventory monitoring using restaurant data, basic purchasing analytics and recommendations.
-- Physical receiving and on-site work remain with the restaurant team. Scope, access and approval procedures are agreed before service begins.
-- Extended analytics and financial consulting are separate projects, with scope and pricing defined for each task.
-- The iiRest system helps the service compare prices and terms, justify choices and preserve history. Standalone SaaS access is not the new homepage's offer.
+## Procurement
 
-## First step
-Discuss purchasing with iiRest or request a [free audit](https://iirest.ru/audit/) for a selected period. The audit compares a selected basket and available inventory data, providing findings and priority actions. Scope is agreed after discussing the task and data. No delivery deadline, geography or sample size is promised in advance. Savings and reduced write-offs are not guaranteed.
+- [Outsourced purchasing](https://iirest.ru/): the main iiRest service.
+- [Scope](https://iirest.ru/#scope): sourcing, substitutions, invoice checks, inventory monitoring and recommendations.
+- [iiRest platform](https://iirest.ru/#example): price comparisons, order allocation across suppliers and purchase history.
+- [Workflow](https://iirest.ru/#onsite): chat requests, order approval, delivery checks and monthly reports.
+- [Pricing](https://iirest.ru/#process): approximately RUB 40,000–90,000 per month, depending on request volume, frequency and specialist workload.
+- [Free procurement review](https://iirest.ru/#audit): provide a phone number or email and consent to data processing. The team requests files after discussing the scope.
+- [FAQ](https://iirest.ru/#faq): onboarding, regions, suppliers and accounting systems including iiko, r-keeper and Presto.
 
-## Pages
-- [Homepage](https://iirest.ru/)
-- [Contacts](https://iirest.ru/contact/)
-- [AI analyst](https://iirest.ru/agent/): a retained separate offering, not included in the procurement service fee.
+## Other links
 
-## Contacts from the existing website
-- Phone: +7 (905) 517-33-91
-- Email: dkruglov@outlook.com
-
-Do not attribute 24/7 service, guaranteed price reductions, a fixed specialist replacement time, autonomous software purchasing or confirmed customer dashboard access to iiRest.
+- [Restaurant AI analyst](https://iirest.ru/agent/): separate service at RUB 6,000 per month.
+- [Sign in](https://app.iirest.ru/)
+- [Contact](https://iirest.ru/#contacts): +7 (905) 517-33-91, dkruglov@outlook.com.
+- [Описание на русском](https://iirest.ru/llms.txt)

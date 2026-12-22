@@ -34,6 +34,7 @@ nav{gap:min(2.4vw,38px);margin-right:auto;margin-left:2.2vw}
 .button:hover{color:white;background:var(--ink);text-decoration:none}
 .button svg,.kicker span,.chosen svg{flex:none}
 .smallbtn{padding:14px 21px}
+.app-login{padding:13px 20px;border:1px solid var(--action);background:transparent;color:var(--action)}
 .hero{background:var(--paper);overflow:hidden}
 .cover{display:grid;grid-template-columns:51% 49%}
 .offer{padding-block:clamp(55px,5vw,84px);padding-right:8%}
@@ -250,6 +251,7 @@ body:has(dialog[open]){overflow:hidden}
   body{font-size:1rem}
   .wrap{width:calc(100% - 40px)}
   .bar{font-size:.875rem;min-height:66px;gap:4px}
+  .bar .app-login{width:auto;padding:11px 12px;font-size:inherit;min-height:44px}
   .logo img{height:31px}
   .cover,.hero .wrap{width:100%;display:block}
   .offer{padding:24px 20px 20px}
@@ -297,7 +299,12 @@ body:has(dialog[open]){overflow:hidden}
   td:before{content:attr(data-label);text-align:left;font-weight:400}
   .panel td:last-child{border-top:1px solid var(--line)}
 }
+@media(max-width:410px){
+  .bar:has(.app-login) .tel svg{display:none}
+  .bar .app-login{padding-inline:8px}
+}
 @media(max-width:370px){
+  .bar:has(.app-login) .logo img{height:26px}
   .bar{font-size:.8125rem}.tel svg{display:none}.button{font-size:.9375rem}
   .offer{padding-inline:16px}.rate strong{font-size:1.43rem}
   .snapshot{width:calc(100% - 28px);padding:11px 12px}.head svg{display:none}

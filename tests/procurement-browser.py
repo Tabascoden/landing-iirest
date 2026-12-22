@@ -6,6 +6,7 @@ from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import json
+import re
 import threading
 from playwright.sync_api import sync_playwright, expect
 
@@ -43,7 +44,39 @@ try:
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     ctx.route("https://**/*", lambda route: route.abort())
-    for path, name in [('/', 'procurement'), ('/audit/', 'audit')]:
+    # Exercise the production hostname using only local files and a stub tag.
+    metrics = browser.new_context(service_workers='block')
+    probe = metrics.new_page()
+    tags = []
+    def local_site(route):
+        from urllib.parse import urlsplit
+        url = urlsplit(route.request.url)
+        if url.hostname == 'mc.yandex.ru' and url.path == '/metrika/tag.js':
+            tags.append(url.path)
+            return route.fulfill(content_type='application/javascript',body='')
+        if url.hostname != 'iirest.ru':
+            return route.abort()
+        file = ROOT / url.path.lstrip('/')
+        if file.is_dir(): file = file / 'index.html'
+        if not file.is_file(): return route.abort()
+        route.fulfill(path=file)
+    metrics.route('**/*', local_site)
+    for path in ['/agent/','/']:
+        tags.clear()
+        probe.goto('https://iirest.ru'+path+'?secret=private')
+        assert len(tags)==1
+        calls=probe.evaluate('() => window.ym.a.map(args=>Array.from(args))')
+        assert sum(call[:2]==[105886469,'init'] for call in calls)==1
+        if path=='/':
+            hits=[call[2] for call in calls if call[1]=='hit']
+            assert hits==['https://iirest.ru/']
+            assert 'private' not in json.dumps(calls)
+            probe.evaluate("document.querySelector('.app-login').addEventListener('click', e=>e.preventDefault())")
+            probe.locator('.app-login').click()
+            assert probe.evaluate("ym.a.filter(args=>args[2]==='app_transition').length")==1
+    metrics.close()
+    passed('Local simulation of production Metrika tag, canonical hit and app transition')
+    for path, name in [('/', 'procurement')]:
         page.set_viewport_size({'width':1200,'height':630})
         page.goto(BASE+'/docs/'+name+'-og.html')
         page.evaluate("document.fonts.ready")
@@ -69,7 +102,7 @@ try:
         expect(page.locator('#contact' if path=='/' else '#form-title')).to_be_focused()
         if path == '/':
             expect(page.locator('dialog')).to_be_visible()
-            expect(page.locator('dialog .hint')).to_contain_text('Откроется почта')
+            expect(page.locator('dialog [name=consent]')).to_be_visible()
             page.locator('dialog [type=submit]').click()
             expect(page.locator('#message-error')).to_contain_text('Укажите удобное время')
             page.keyboard.press('Escape')
@@ -83,11 +116,11 @@ try:
                 assert img.evaluate('image => image.naturalWidth >= 1000 && image.width <= innerWidth')
                 expect(screen.locator('a')).to_have_attribute('href',img.get_attribute('src'))
             expect(page.locator('#formats')).to_contain_text('40 000–90 000 ₽')
-            expect(page.locator('#process .invitation [data-cross]')).to_have_text('Получить экспресс-аудит')
+            expect(page.locator('#process .invitation [data-cta=audit]')).to_have_text('Получить экспресс-аудит')
             expect(page.locator('#onsite li')).to_have_count(4)
             page.locator('#onsite summary').click()
             expect(page.locator('#onsite details p')).to_be_visible()
-            page.locator('#process [data-cta]').click()
+            page.locator('#process [data-cta=consulting]').click()
             expect(page.locator('dialog #contact')).to_be_focused()
             page.keyboard.press('Escape')
             questions = page.locator('#faq details')
@@ -101,26 +134,27 @@ try:
             page.locator('.final [data-cta]').click()
             expect(page.locator('dialog #contact')).to_be_focused()
             page.keyboard.press('Escape')
-        if name=='audit':
-            page.locator('#report').scroll_into_view_if_needed()
-            page.wait_for_function("events.some(e=>e[2]==='audit_report_view')")
-        page.locator('#process [data-cross]' if path=='/' else 'main [data-cross]').click()
-        assert page.url==BASE+('/audit/?utm_medium=test#request' if path=='/' else '/?utm_medium=test#process'), page.url
-        if path=='/':
-            expect(page.locator('#request #form-title')).to_be_in_viewport()
-    passed('OG previews, both layouts, 200% text, keyboard focus, report and UTM links')
+        page.locator('[data-cta=audit]').click()
+        expect(page.locator('dialog #contact')).to_be_focused()
+        expect(page.locator('#message')).to_be_hidden()
+        expect(page.locator('#audit-hint')).to_be_visible()
+        expect(page.locator('input[type=file]')).to_have_count(0)
+        assert page.url==BASE+'/?utm_medium=test&secret=value'
+        page.keyboard.press('Escape')
+        page.goto(BASE+'/audit/?utm_medium=test#request')
+        page.wait_for_url(BASE+'/?utm_medium=test#audit')
+        expect(page.locator('dialog #audit-hint')).to_be_visible()
+        assert page.evaluate("events.map(e=>e[2])")==['audit_form_view']
+    passed('Layout, keyboard, contact-only audit and legacy links')
     page.set_viewport_size(dict(width=1440,height=900))
-    for path in ['/contact/', '/brandbook/', '/agent/']:
+    page.goto(BASE+'/contact/?utm_medium=test')
+    page.wait_for_url(BASE+'/?utm_medium=test#contacts')
+    expect(page.locator('#contacts a[data-contact]')).to_have_count(2)
+    expect(page.locator('#contacts')).to_be_in_viewport()
+    for path in ['/brandbook/', '/agent/']:
         page.goto(BASE+path,wait_until='domcontentloaded')
         assert page.locator('h1').count() == 1
-        if path == '/contact/':
-            for width in (320,390,768,1440):
-                page.set_viewport_size(dict(width=width,height=900))
-                assert check_overflow(page)
-                expect(page.locator('.contact-panel a[data-contact]')).to_have_count(2)
-                if width in (390,1440):
-                    page.screenshot(path=str(OUT/f'contact-{width}.png'),full_page=True)
-        elif path == '/brandbook/':
+        if path == '/brandbook/':
             expect(page.locator('section')).to_have_count(10)
             assert 'noindex' in page.locator('meta[name=robots]').get_attribute('content')
     passed('Contacts, brandbook and retained agent page load')
@@ -128,18 +162,57 @@ try:
 
     # No JS and missing handler: no enabled controls, GET leakage or fake success.
     nojs = browser.new_context(java_script_enabled=False, viewport={'width':390,'height':844})
-    nj = nojs.new_page();nj.goto(BASE+'/audit/')
+    nj = nojs.new_page();nj.goto(BASE)
     expect(nj.locator('#channels')).to_be_visible()
     nj.goto(BASE)
     expect(nj.locator('[name=contact]')).to_be_disabled()
     expect(nj.locator('.form-fallback')).to_be_visible()
     assert nj.locator('a[href^="mailto:"]').count() > 0
     nojs.close()
-    ctx.route('**/lead-config.js', lambda route: route.fulfill(status=200,content_type='application/javascript',body=CONFIG))
-    ctx.route('**/lead-form.js',lambda route:route.abort())
+    ctx.route('**/lead-config.js*',lambda route:route.abort())
+    page.goto(BASE)
+    page.locator('[data-cta=hero]').click()
+    expect(page.locator('dialog [type=submit]')).to_be_hidden()
+    expect(page.locator('dialog [data-contact=max]')).to_be_visible()
+    ctx.unroute('**/lead-config.js*')
+    webhook = 'https://n8n.iirest.ru/webhook/website-lead-max'
+    deliveries = []
+    def capture_max(route):
+        request = route.request
+        deliveries.append(request.post_data_json if 'application/json' in request.headers['content-type'] else request.post_data_buffer)
+        route.fulfill(status=200,content_type='application/json',body=reply)
+    ctx.route(webhook,capture_max)
+    for mode,reply in [('hero','{"message":"Workflow was started"}'),('outsourcing',''),('audit',''),('audit','{"ok":true}')]:
+        page.goto(BASE+'/?case='+str(len(deliveries)))
+        page.locator('[data-cta='+mode+']').click()
+        expect(page.locator('dialog [data-contact=max]')).to_have_attribute('href',re.compile('^https://max[.]ru/u/'))
+        page.fill('#contact','89001234567')
+        page.check('[name=consent]')
+        if mode!='audit':
+            page.fill('#message','После 14')
+        else:
+            expect(page.locator('#message')).to_be_hidden()
+            expect(page.locator('input[type=file]')).to_have_count(0)
+        page.locator('[type=submit]').click()
+        expect(page.locator('.form-status.success')).to_contain_text('отправлена')
+        prefix='audit' if mode=='audit' else 'consultation'
+        goals=page.evaluate('events.map(e=>e[2])')
+        for suffix in ['cta_click','form_view','submit_attempt','submit_success']:
+            assert goals.count(prefix+'_'+suffix)==1, goals
+        assert goals.count('audit_form_view')+goals.count('consultation_form_view')==1
+        sent=deliveries[-1]
+        assert sent['cta_source']==mode
+        assert isinstance(sent,dict) and 'attachment' not in sent
+        assert sent['phone']==sent['contact']=='89001234567'
+        assert sent['form']==('contact' if mode=='audit' else 'zakupki-consult')
+        assert ('экспресс-аудит' if mode=='audit' else 'После 14') in sent['message']
+    ctx.unroute(webhook,capture_max)
+    passed('Production n8n configuration with intercepted MAX requests without attachments')
+    ctx.route('**/lead-config.js*', lambda route: route.fulfill(status=200,content_type='application/javascript',body=CONFIG))
+    ctx.route('**/lead-form.js*',lambda route:route.abort())
     page.goto(BASE,wait_until='load')
     expect(page.locator('[name=contact]')).to_be_disabled()
-    ctx.unroute('**/lead-form.js')
+    ctx.unroute('**/lead-form.js*')
     passed('No JS or failed handler: disabled form with direct contact fallback')
 
     requests = []
@@ -148,8 +221,6 @@ try:
         requests.append(route.request.post_data_json)
         if response.get('abort'):
             route.abort('failed')
-        elif response.get('hold'):
-            response['route'] = route
         else:
             route.fulfill(status=response['status'],content_type='application/json',body=response['body'])
     ctx.route(ENDPOINT,receiver)
@@ -159,7 +230,7 @@ try:
         expect(page.locator('[name=contact]')).to_be_enabled()
     def fill(contact='test+audit@example.org'):
         page.locator('[name="contact"]').fill(contact)
-        if page.locator('#consultation').count():
+        if page.locator('#message').is_visible() and page.locator('#consultation').count():
             page.locator('#message').fill('Завтра после 15:00')
         page.locator('[name="consent"]').check()
     def submit(): page.locator('[type=submit]').click()
@@ -225,28 +296,38 @@ try:
     assert requests[-1]['request_id']!=first_id
     passed('Retry preserves request_id; edited content creates a new request_id')
 
-    response.update(hold=True)
-    fresh();fill();page.clock.install();submit()
+    fresh();fill()
+    # Simulate a stalled connection without leaving an intercepted route open.
+    page.evaluate("""() => {
+        const send = window.fetch;
+        window.pendingBodies = [];
+        window.fetch = (url, options) => {
+            window.pendingBodies.push(JSON.parse(options.body));
+            return new Promise((resolve, reject) => {
+                options.signal.addEventListener('abort', () => {
+                    window.fetch = send;
+                    reject(options.signal.reason);
+                });
+            });
+        };
+    }""")
+    submit()
     expect(page.locator('[type=submit]')).to_have_text('Отправляем…')
-    count=len(requests)
     page.evaluate("document.querySelector('form').requestSubmit()")
-    assert len(requests)==count
-    page.clock.fast_forward(15001)
-    expect(page.locator('.form-status')).to_contain_text('Не удалось подтвердить')
-    timeout_id=requests[-1]['request_id']
-    response['route'].abort()
-    response.pop('hold');response.pop('route')
+    assert page.evaluate('pendingBodies.length') == 1
+    expect(page.locator('.form-status')).to_contain_text('Не удалось подтвердить', timeout=20000)
+    timeout_id=page.evaluate('pendingBodies[0].request_id')
     response.update(status=202,body='{"accepted":true,"lead_id":"recovered"}')
     submit();expect(page.locator('.form-status')).to_contain_text('Заявка принята')
     assert requests[-1]['request_id']==timeout_id
     passed('Pending blocks double-submit; 15s timeout and retry reuse the same ID')
 
-    for path,flow,source,version in [('/', 'consultation','consulting','procurement-v2'),('/audit/','audit','hero','audit-v1')]:
+    for path,flow,source,version in [('/', 'consultation','consulting','procurement-v2'),('/','audit','audit','procurement-v2')]:
         page.set_viewport_size({'width':390,'height':844})
         page.goto(BASE+path)
         cta=page.locator('[data-cta='+source+']')
         cta.click()
-        expect(page.locator('#form-title' if flow=='audit' else '#contact')).to_be_focused()
+        expect(page.locator('#contact')).to_be_focused()
         form=page.locator('form')
         form.screenshot(path=str(OUT/f'{flow}-ready.png'))
         submit()
@@ -264,7 +345,7 @@ try:
         assert previous==requests[-1]
         assert previous['cta_source']==source and previous['form']=='procurement-'+flow
         assert previous['landing_version']==version and previous['page']=='https://iirest.ru'+path
-        if flow=='consultation': page.keyboard.press('Escape')
+        page.keyboard.press('Escape')
         cta.click()
         expect(page.locator('.form-status')).to_be_focused()
         form.screenshot(path=str(OUT/f'{flow}-success.png'))
@@ -273,14 +354,15 @@ try:
             assert flow+'_'+goal in goals, goals
         assert goals.count(flow+'_submit_success')==1
     passed('Both lead types, retry, focus, events and confirmation')
-    page.goto(BASE+'/contact/',wait_until='load');fill();submit()
-    expect(page.locator('.form-status')).to_contain_text('Заявка принята')
-    assert requests[-1]['form']=='contact' and requests[-1]['page']=='https://iirest.ru/contact/'
-    passed('Contact form')
+    page.keyboard.press('Escape')
+    page.locator('[data-cta=hero]').click()
+    expect(page.locator('#message')).to_be_visible()
+    expect(page.locator('#audit-hint')).to_be_hidden()
+    passed('Consultation fields restored after audit')
     assert not errors, errors
     axe_candidates=list((Path.home()/'AppData/Local/npm-cache/_npx').glob('*/node_modules/axe-core/axe.min.js'))
     if axe_candidates:
-        for path, name in [('/', 'procurement'), ('/audit/', 'audit')]:
+        for path, name in [('/', 'procurement')]:
             page.goto(BASE+path)
             page.add_script_tag(path=str(axe_candidates[0]))
             axe=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})")

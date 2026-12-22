@@ -17,7 +17,7 @@ for name,digest in manifest.items():
     assert hashlib.sha256((public/name).read_bytes()).hexdigest()==digest, name
 for excluded in ['.git','.agent','docs','New draft','_archive','info.txt','marketing.txt','zakupki']:
     assert not (public/excluded).exists(), excluded
-redirects={'/index.html':'/','/zakupki/':'/','/zakupki/index.html':'/','/contact/index.html':'/contact/'}
+redirects={'/index.html':'/','/zakupki/':'/','/zakupki/index.html':'/'}
 class Links(HTMLParser):
     def __init__(self): super().__init__();self.links=[];self.ids=set()
     def handle_starttag(self,tag,attrs):
@@ -43,23 +43,52 @@ for file in public.rglob('*.html'):
         local=public/target.lstrip('/')
         if local.is_dir(): local=local/'index.html'
         assert local.is_file(), (base,link,str(local))
-ET.parse(public/'sitemap.xml')
+from urllib.robotparser import RobotFileParser
+import re
+
+robots=RobotFileParser()
+robots.parse((public/'robots.txt').read_text(encoding='utf8').splitlines())
+assert robots.site_maps()==['https://iirest.ru/sitemap.xml']
+urls={node.text for node in ET.parse(public/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+assert urls=={'https://iirest.ru/','https://iirest.ru/agent/'}
+for bot in ['Yandex','Googlebot','OAI-SearchBot','GPTBot','ChatGPT-User','PerplexityBot']:
+    assert all(robots.can_fetch(bot,url) for url in urls)
+    assert not robots.can_fetch(bot,'https://iirest.ru/brandbook/')
+home=(public/'index.html').read_text(encoding='utf8')
+parser=Links()
+parser.feed(home)
+for name in ['llms.txt','llms-en.txt']:
+    guide=(public/name).read_text(encoding='utf8')
+    assert '/'+name in parser.links
+    for link in re.findall(r'\]\((https://iirest\.ru/[^)]*)\)',guide):
+        target=urlsplit(link)
+        assert link in urls or (public/target.path.lstrip('/')).is_file() or (target.path=='/' and target.fragment in parser.ids), link
+for page in [home,(public/'agent/index.html').read_text(encoding='utf8')]:
+    blocks=re.findall(r'<script type="application/ld\+json">(.*?)</script>',page,re.S)
+    assert blocks and all(json.loads(block)['@type'] for block in blocks)
+assert home.count('itemprop="acceptedAnswer"')==home.count('itemprop="mainEntity"')==7
+assert 'Verification: 72e9869e3f8ce995' in (public/'yandex_72e9869e3f8ce995.html').read_text()
+print('Robots, sitemap, AI guides, structured data and Yandex verification passed')
 print(f'Validated {len(manifest)} public files; hashes, local links, duplicate IDs and private exclusions passed')
-for path, flow in [('index.html','consultation'), ('audit/index.html','audit')]:
+for path, flow in [('index.html','consultation')]:
     html=(public/path).read_text(encoding='utf-8')
     canonical='https://iirest.ru/'+path.removesuffix('index.html')
     assert f'rel="canonical" href="{canonical}"' in html
     assert f'property="og:url" content="{canonical}"' in html
     assert f'data-form="procurement-{flow}"' in html
     assert canonical in (public/'sitemap.xml').read_text(encoding='utf-8')
-    assert (public/'assets/landing'/('audit-og.png' if flow=='audit' else 'procurement-og.png')).is_file()
+    assert (public/'assets/landing'/'procurement-og.png').is_file()
 conf=(release/'nginx-procurement.conf.example').read_text()
-for path in ['/audit', '/audit/index.html']:
-    assert 'location = '+path+' { return 301 /audit/$is_args$args; }' in conf
+assert not (public/'audit').exists()
+assert 'data-cta="audit"' in html and 'type="file"' not in html
+for path in ['/audit', '/audit/', '/audit/index.html']:
+    assert 'location = '+path+' { return 301 "/$is_args$args#audit"; }' in conf
 print('Landing metadata, forms and audit redirect configuration passed')
 
 assert (public/'brandbook/index.html').read_bytes()==(ROOT/'docs/brand/iiRest-Fold/index.html').read_bytes()
-for name in ('index.html','contact/index.html','audit/index.html'):
-    html=(public/name).read_text(encoding='utf8')
-    assert '/assets/landing/iirest.svg' in html and '/assets/css/landing.css' in html
+assert '/assets/landing/iirest.svg' in html and '/assets/css/landing.css' in html
+assert not (public/'contact').exists()
+assert 'id="contacts"' in html and '/contact/' not in html
+for path in ['/contact', '/contact/', '/contact/index.html']:
+    assert 'location = '+path+' { return 301 "/$is_args$args#contacts"; }' in conf
 print('Fold brandbook and shared page assets passed')

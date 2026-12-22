@@ -46,7 +46,7 @@
         });
       }
 
-      var appLink = target.closest("a[href^='https://app.iirest.ru']");
+      var appLink = target.closest("a[href^='https://app.iirest.ru']:not([href*='/legal/'])");
       if (appLink) {
         trackGoal("app_transition", {
           href: appLink.getAttribute("href")

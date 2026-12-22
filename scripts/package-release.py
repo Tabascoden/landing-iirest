@@ -11,7 +11,7 @@ release = ROOT / 'dist' / ('procurement-' + stamp)
 public = release / 'public'
 public.mkdir(parents=True, exist_ok=False)
 files = [
-    'index.html', 'audit/index.html', 'contact/index.html', 'brandbook/index.html', 'site.css',
+    'index.html', 'brandbook/index.html', 'site.css',
     'logo.svg', 'favicon.svg', 'favicon.ico', 'favicon.png',
     'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-en.txt', 'yandex_72e9869e3f8ce995.html',
     'hero-dashboard-780.webp', 'hero-dashboard-780.jpg',
