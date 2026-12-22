@@ -16,7 +16,6 @@
 
   function parseContact(value) {
     if (/^[^\s@]+@[^\s@]+\.[^\s@.]+$/u.test(value)) return { email: value, phone: '' };
-    if (/^(?:@[a-zA-Z][a-zA-Z0-9_]{4,31}|(?:https?:\/\/)?t\.me\/[a-zA-Z][a-zA-Z0-9_]{4,31}\/?)$/i.test(value)) return { email: '', phone: '' };
     if (/^\+?[\d\s().-]+$/.test(value)) {
       const digits = value.replace(/\D/g, '');
       if (digits.length >= 7 && digits.length <= 15) return { email: '', phone: value.startsWith('+') ? '+' + digits : '' };
@@ -34,6 +33,7 @@
     const button = form.querySelector('[type="submit"]');
     const buttonHTML = button.innerHTML;
     const status = form.querySelector('.form-status');
+    const draft = !ready && flow === 'consultation' && form.querySelector('a[href^="mailto:"]');
     let pending = false, submitted = false, started = false, attempted = false;
     let fingerprint = '', id = '', createdAt = '', logicalSource = 'direct_form';
     const edited = new Set();
@@ -48,30 +48,29 @@
       } else {
         const value = input.value.trim();
         if (value.length > limits[name]) error = 'Не больше ' + limits[name] + ' символов';
-        else if (name === 'contact' && flow !== 'contact' && !parseContact(value)) error = 'Укажите телефон или Telegram';
-        else if (name === 'contact' && !value) error = 'Укажите телефон, Telegram или email';
-        else if (name === 'contact' && !parseContact(value)) error = 'Проверьте контакт: укажите телефон, email или Telegram';
+        else if (name === 'message' && input.required && !value) error = 'Укажите удобное время для связи';
+        else if (name === 'contact' && !parseContact(value)) error = 'Укажите телефон или email';
       }
       form.querySelector('#' + name + '-error').textContent = error;
       input.setAttribute('aria-invalid', String(Boolean(error)));
       return !error;
     }
     form.addEventListener('input', event => {
-      if (!ready || submitted) return;
+      if ((!ready && !draft) || submitted) return;
       if (!started && event.isTrusted) { started = true; track('form_start'); }
       if (event.target.name) edited.add(event.target.name);
       if (attempted && event.target.name) validate(event.target.name);
     });
     form.addEventListener('focusout', event => {
-      if (ready && edited.has(event.target.name)) validate(event.target.name);
+      if ((ready || draft) && edited.has(event.target.name)) validate(event.target.name);
     });
 
     // Registered even when unconfigured: never permit a native POST/GET fallback.
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!ready || pending || submitted) return;
+      if ((!ready && !draft) || pending || submitted) return;
       attempted = true;
-      const names = [...Object.keys(limits), 'consent'];
+      const names = draft ? ['contact', 'message'] : [...Object.keys(limits), 'consent'];
       const invalid = names.filter(name => fields.namedItem(name) && !validate(name));
       if (invalid.length) {
         const first = fields.namedItem(invalid[0]);
@@ -81,6 +80,12 @@
         return;
       }
       const values = Object.fromEntries(Object.keys(limits).map(name => [name, fields.namedItem(name)?.value.trim() || '']));
+      if (draft) {
+        const body = 'Контакт: ' + values.contact + '\r\nУдобное время для связи: ' + values.message;
+        status.textContent = 'Отправьте письмо в почтовом приложении. Если почта не открылась, позвоните нам.';
+        location.href = draft.href + '?subject=' + encodeURIComponent('Связаться со мной') + '&body=' + encodeURIComponent(body);
+        return;
+      }
       const currentFingerprint = JSON.stringify(values);
       if (currentFingerprint !== fingerprint) { fingerprint = currentFingerprint; id = requestId(); createdAt = new Date().toISOString(); logicalSource = source(); }
       const utm = {};
@@ -113,7 +118,7 @@
         status.className = 'form-status success';
         status.setAttribute('tabindex', '-1');
         status.textContent = {
-          consultation: 'Заявка принята. Свяжемся с вами, чтобы обсудить закупки ресторана',
+          consultation: 'Заявка принята. Свяжемся с вами в указанное время.',
           audit: 'Заявка на аудит принята. Свяжемся с вами, чтобы согласовать период и способ передачи данных',
           contact: 'Заявка принята. Свяжемся с вами, чтобы обсудить задачу'
         }[flow];
@@ -124,7 +129,7 @@
         if (controller.signal.aborted) errorType = 'timeout';
         status.className = 'form-status error';
         status.textContent = flow !== 'contact'
-          ? 'Не удалось подтвердить отправку. Попробуйте ещё раз или напишите нам в Telegram'
+          ? 'Не удалось подтвердить отправку. Попробуйте ещё раз или свяжитесь с нами по телефону или почте'
           : errorType === 'timeout' && config.deduplicationVerified
           ? 'Ответ занимает больше времени. Попробуйте отправить ещё раз — повторную заявку не создадим'
           : failure;
@@ -136,11 +141,14 @@
         if (!submitted) { fieldset.disabled = false; button.innerHTML = buttonHTML; }
       }
     });
-    if (ready) {
+    if (draft) {
+      form.querySelector('.agree').remove();
+      form.querySelector('.hint').hidden = false;
+    }
+    if (ready || draft) {
       fieldset.disabled = false;
       fieldset.hidden = false;
       form.querySelector('.form-fallback').hidden = true;
-      form.querySelector('.open-links')?.remove();
     }
   });
 })();

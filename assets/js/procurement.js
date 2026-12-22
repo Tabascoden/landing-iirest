@@ -19,30 +19,15 @@
   const formSection = document.querySelector('#audit-form, #consultation');
   const mobile = window.matchMedia('(max-width: 900px)');
   let accepted = false;
-  const examples = document.querySelector('.switch');
-  if (examples) {
-    const options = examples.querySelectorAll('button[aria-controls]');
-    function selectExample(active) {
-      for (const button of options) {
-        button.setAttribute('aria-pressed', String(button === active));
-        document.getElementById(button.getAttribute('aria-controls')).hidden = button !== active;
-      }
-    }
-    for (const button of options) button.addEventListener('click', () => selectExample(button));
-    selectExample(options[0]);
-    examples.hidden = false;
-    document.querySelector('.snapshot').addEventListener('click', () => selectExample(options[0]));
-  }
-
   // Keep the contact links inline until the form handler has checked its configuration.
   let contactDialog;
   document.addEventListener('DOMContentLoaded', () => {
-    if (flow !== 'consultation' || !formSection?.querySelector('.open-links')
+    if (flow !== 'consultation' || !formSection || !document.querySelector('.open-links')
         || !window.HTMLDialogElement?.prototype.showModal) return;
     contactDialog = document.createElement('dialog');
     contactDialog.setAttribute('aria-labelledby', 'dialog-title');
-    contactDialog.innerHTML = '<button class="close" aria-label="Закрыть">×</button><h2 id="dialog-title">Обсудить закупки</h2>';
-    contactDialog.append(document.getElementById('channels'));
+    contactDialog.innerHTML = '<button class="close" aria-label="Закрыть">×</button><h2 id="dialog-title">Как и когда с вами лучше связаться?</h2>';
+    contactDialog.append(formSection);
     document.body.append(contactDialog);
     contactDialog.querySelector('button').addEventListener('click', () => contactDialog.close());
     contactDialog.addEventListener('click', event => {
@@ -90,7 +75,8 @@
   document.addEventListener('click', event => {
     const cross = event.target.closest('[data-cross]');
     if (cross) track(flow === 'audit' ? 'audit_to_service_click' : 'audit_link_click',
-      { placement: cross.closest('footer') ? 'footer' : cross.closest('header') ? 'header' : 'cross' });
+      { placement: cross.closest('footer') ? 'footer' : cross.closest('header') ? 'header'
+        : cross.closest('.hero') ? 'hero' : 'cross' });
     if (event.target.closest('[data-lead-form] [type=submit]')) {
       track(flow + '_cta_click', { placement: 'form', cta_source: source });
     }
@@ -102,7 +88,7 @@
       setMenu(false);
       if (contactDialog) {
         contactDialog.showModal();
-        contactDialog.querySelector('#channels').focus();
+        formSection.querySelector('.success, #contact:enabled, #channels').focus();
         return;
       }
       const confirmation = document.querySelector('.form-status.success');
@@ -116,7 +102,7 @@
       history.replaceState(null, '', '#' + formSection.id);
     }
     const contact = event.target.closest('[data-contact]');
-    if (contact && ['phone', 'email', 'telegram'].includes(contact.dataset.contact)) {
+    if (contact && ['phone', 'email'].includes(contact.dataset.contact)) {
       track('contact_' + contact.dataset.contact, { placement: contact.dataset.placement || 'form' });
     }
   });

@@ -60,24 +60,54 @@ try:
             if width==390:
                 cta=page.locator('[data-cta=hero]').bounding_box()
                 assert cta['y']+cta['height'] < 844
+                if path=='/':
+                    expect(page.locator('.hero .actions a')).to_have_count(1)
             page.evaluate("document.documentElement.style.fontSize='200%'")
             assert check_overflow(page), (path,width,'200%')
             page.evaluate("document.documentElement.style.fontSize=''")
         page.locator('[data-cta=hero]').press('Enter')
-        expect(page.locator('#channels' if path=='/' else '#form-title')).to_be_focused()
+        expect(page.locator('#contact' if path=='/' else '#form-title')).to_be_focused()
         if path == '/':
             expect(page.locator('dialog')).to_be_visible()
+            expect(page.locator('dialog .hint')).to_contain_text('Откроется почта')
+            page.locator('dialog [type=submit]').click()
+            expect(page.locator('#message-error')).to_contain_text('Укажите удобное время')
             page.keyboard.press('Escape')
             expect(page.locator('dialog')).to_be_hidden()
-            for name_id in ['stock','late','compare']:
-                page.locator(f'button[aria-controls="{name_id}"]').click()
-                expect(page.locator('#'+name_id)).to_be_visible()
-                assert page.locator('.examples article:visible').count() == 1
+            screens = page.locator('#example .purchase-screen')
+            expect(screens).to_have_count(3)
+            for screen in screens.all():
+                img = screen.locator('img')
+                img.scroll_into_view_if_needed()
+                img.evaluate('image => image.decode()')
+                assert img.evaluate('image => image.naturalWidth >= 1000 && image.width <= innerWidth')
+                expect(screen.locator('a')).to_have_attribute('href',img.get_attribute('src'))
+            expect(page.locator('#formats')).to_contain_text('40 000–90 000 ₽')
+            expect(page.locator('#process .invitation [data-cross]')).to_have_text('Получить экспресс-аудит')
+            expect(page.locator('#onsite li')).to_have_count(4)
+            page.locator('#onsite summary').click()
+            expect(page.locator('#onsite details p')).to_be_visible()
+            page.locator('#process [data-cta]').click()
+            expect(page.locator('dialog #contact')).to_be_focused()
+            page.keyboard.press('Escape')
+            questions = page.locator('#faq details')
+            expect(questions).to_have_count(7)
+            for question in questions.all():
+                question.locator('summary').press('Enter')
+                expect(question.locator('p')).to_be_visible()
+                assert check_overflow(page)
+                question.locator('summary').press('Enter')
+                expect(question.locator('p')).to_be_hidden()
+            page.locator('.final [data-cta]').click()
+            expect(page.locator('dialog #contact')).to_be_focused()
+            page.keyboard.press('Escape')
         if name=='audit':
             page.locator('#report').scroll_into_view_if_needed()
             page.wait_for_function("events.some(e=>e[2]==='audit_report_view')")
-        page.locator('main [data-cross]').click()
-        assert page.url==BASE+('/audit/?utm_medium=test' if path=='/' else '/?utm_medium=test#process'), page.url
+        page.locator('#process [data-cross]' if path=='/' else 'main [data-cross]').click()
+        assert page.url==BASE+('/audit/?utm_medium=test#request' if path=='/' else '/?utm_medium=test#process'), page.url
+        if path=='/':
+            expect(page.locator('#request #form-title')).to_be_in_viewport()
     passed('OG previews, both layouts, 200% text, keyboard focus, report and UTM links')
     page.set_viewport_size(dict(width=1440,height=900))
     for path in ['/contact/', '/brandbook/', '/agent/']:
@@ -87,7 +117,7 @@ try:
             for width in (320,390,768,1440):
                 page.set_viewport_size(dict(width=width,height=900))
                 assert check_overflow(page)
-                expect(page.locator('.contact-panel a[data-contact]')).to_have_count(3)
+                expect(page.locator('.contact-panel a[data-contact]')).to_have_count(2)
                 if width in (390,1440):
                     page.screenshot(path=str(OUT/f'contact-{width}.png'),full_page=True)
         elif path == '/brandbook/':
@@ -125,25 +155,29 @@ try:
     ctx.route(ENDPOINT,receiver)
     def fresh():
         page.goto(BASE+'/?utm_source=test&unexpected=private&utm_campaign='+('x'*230),wait_until='load')
+        page.locator('[data-cta=hero]').click()
         expect(page.locator('[name=contact]')).to_be_enabled()
     def fill(contact='test+audit@example.org'):
         page.locator('[name="contact"]').fill(contact)
+        if page.locator('#consultation').count():
+            page.locator('#message').fill('Завтра после 15:00')
         page.locator('[name="consent"]').check()
     def submit(): page.locator('[type=submit]').click()
     fresh();submit()
-    expect(page.locator('#contact-error')).to_have_text('Укажите телефон или Telegram')
+    expect(page.locator('#contact-error')).to_have_text('Укажите телефон или email')
     expect(page.locator('#consent-error')).to_have_text('Подтвердите согласие на обработку данных')
     assert len(requests)==0
-    fill('not a contact');submit()
+    fill('@nickname');submit()
     expect(page.locator('#contact-error')).to_contain_text('Укажите телефон')
     assert len(requests)==0
     passed('Empty contact, missing consent, invalid format block requests')
 
-    for contact in ['test+audit@example.org','+44 (20) 7946-0958','@username','https://t.me/username']:
+    for contact in ['test+audit@example.org','+44 (20) 7946-0958']:
         fresh();fill(contact);submit()
         expect(page.locator('.form-status')).to_contain_text('Заявка принята')
         payload=requests[-1]
         assert payload['contact']==contact
+        assert payload['message']=='Завтра после 15:00'
         assert payload['page']=='https://iirest.ru/'
         assert set(payload['utm'])=={'utm_source','utm_campaign'}
         assert len(payload['utm']['utm_campaign'])==200
@@ -151,10 +185,11 @@ try:
         assert payload['consent']=={'accepted':True,'version':'test-v1'}
         count=len(requests)
         page.evaluate("document.querySelector('form').requestSubmit()")
+        page.keyboard.press('Escape')
         page.locator('[data-cta=header]').click()
         assert len(requests)==count
         assert page.evaluate("events.filter(e=>e[2]==='consultation_submit_success').length")==1
-    passed('Email + alias, international phone, Telegram handle/link; strict success and no resubmit')
+    passed('Email + alias, international phone; strict success and no resubmit')
     assert page.evaluate('localStorage.length') == 0
     events=page.evaluate('events')
     for event in events:
@@ -185,7 +220,7 @@ try:
     fresh();fill();submit();expect(page.locator('.form-status')).to_contain_text('Не удалось')
     first_id=requests[-1]['request_id'];submit();expect(page.locator('.form-status')).to_contain_text('Не удалось')
     assert requests[-1]['request_id']==first_id
-    page.locator('[name="contact"]').fill('@changed')
+    page.locator('[name="contact"]').fill('changed@example.org')
     submit();expect(page.locator('.form-status')).to_contain_text('Не удалось')
     assert requests[-1]['request_id']!=first_id
     passed('Retry preserves request_id; edited content creates a new request_id')
@@ -216,7 +251,7 @@ try:
         form.screenshot(path=str(OUT/f'{flow}-ready.png'))
         submit()
         expect(page.locator('#contact')).to_be_focused()
-        fill('@username')
+        fill('+79001112233')
         response.update(abort=True)
         submit()
         expect(page.locator('.form-status')).to_contain_text('Не удалось')
@@ -229,6 +264,7 @@ try:
         assert previous==requests[-1]
         assert previous['cta_source']==source and previous['form']=='procurement-'+flow
         assert previous['landing_version']==version and previous['page']=='https://iirest.ru'+path
+        if flow=='consultation': page.keyboard.press('Escape')
         cta.click()
         expect(page.locator('.form-status')).to_be_focused()
         form.screenshot(path=str(OUT/f'{flow}-success.png'))

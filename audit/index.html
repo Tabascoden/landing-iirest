@@ -71,7 +71,7 @@
       <a class="button" href="#audit-form" data-cta="hero">Получить бесплатный аудит <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="21"><path d="M3 12h17M14 5l7 7-7 7"></path></svg></a>
       <a href="#report">Пример отчёта ↓</a>
     </div>
-    <p class="hint">Для начала достаточно телефона или Telegram.</p>
+    <p class="hint">Для начала достаточно телефона или электронной почты.</p>
     </div>
     <div class="visual">
       <img class="portrait" fetchpriority="high" src="/assets/landing/kitchen.webp" alt="Ящик томатов на приёмке и лист заказа">
@@ -88,7 +88,7 @@
 <section class="proof"><div class="wrap facts">
 <div><strong>10+ лет</strong><p>опыта команды<br>в ресторанном бизнесе</p></div>
 <div><strong>iiRest</strong><p>собственная платформа<br>сравнения цен и корзин</p></div>
-<div><strong>iiko, Presto, r_keeper</strong><p>работаем с данными<br>вашей системы учёта</p></div>
+<div><strong>iiko, r-keeper, Presto</strong><p>работаем с данными<br>вашей системы учёта</p></div>
 </div></section>
 
 <section class="wrap block" id="report"><p class="kicker"><span></span>Пример отчёта</p>
@@ -114,16 +114,16 @@
 <li><h3>Оставляете контакт</h3><p>Мы связываемся с вами и согласуем период проверки.</p></li>
 <li><h3>Выбираете, как передать данные</h3><p>Подойдёт выгрузка из учётной системы или согласованный доступ к ней.</p></li>
 <li><h3>Мы анализируем закупки</h3><p>Сравниваем цены и поставщиков. При наличии складских данных проверяем остатки и списания.</p></li>
-<li><h3>Обсуждаем результаты</h3><p>Показываем расчёты и позиции, которые стоит проверить в первую очередь.</p></li></ol><p class="note">Работаем с данными iiko, Presto и r_keeper.</p><details><summary>Какие данные понадобятся?</summary><p>Для сравнения цен нужны даты закупок, поставщики, наименования продуктов, единицы измерения, количество и цены. Для анализа склада — остатки, поступления, расход и списания. После заявки подскажем, какие отчёты подойдут.</p></details></section>
+<li><h3>Обсуждаем результаты</h3><p>Показываем расчёты и позиции, которые стоит проверить в первую очередь.</p></li></ol><p class="note">Работаем с данными iiko, r-keeper и Presto.</p><details><summary>Какие данные понадобятся?</summary><p>Для сравнения цен нужны даты закупок, поставщики, наименования продуктов, единицы измерения, количество и цены. Для анализа склада — остатки, поступления, расход и списания. После заявки подскажем, какие отчёты подойдут.</p></details></section>
 
-<section class="enquiry"><div class="wrap split">
+<section class="enquiry" id="request"><div class="wrap split">
 <div><p class="kicker"><span></span>Связаться с iiRest</p><h2 tabindex="-1" id="form-title">Получить бесплатный экспресс-аудит</h2>
 <p>Закупки разберёт команда iiRest. Согласуем с вами период и подскажем, какие отчёты подготовить. Файлы и доступ к системе учёта на сайте не нужны.</p>
 </div>
 <form id="audit-form" data-lead-form data-form="procurement-audit" data-canonical="https://iirest.ru/audit/" method="post" novalidate>
   <fieldset hidden disabled>
-    <label for="contact">Телефон или Telegram</label>
-    <div class="entry"><input id="contact" name="contact" type="text" placeholder="+7 900 000-00-00 или @username" required maxlength="120" aria-describedby="contact-error" data-ym-disable-keys>
+    <label for="contact">Телефон или email</label>
+    <div class="entry"><input id="contact" name="contact" type="text" placeholder="+7… или name@example.ru" required maxlength="120" aria-describedby="contact-error" data-ym-disable-keys>
     <button class="button" type="submit">Получить бесплатный экспресс-аудит</button></div>
     <div id="contact-error" class="field-error"></div>
     <label class="agree"><input type="checkbox" name="consent" required aria-describedby="consent-error" data-ym-disable-keys><span>Согласен на <span data-privacy-link>обработку персональных данных</span> для ответа на запрос</span></label>
@@ -132,16 +132,16 @@
   </fieldset>
   <div class="form-status" role="status"></div>
 
-  <div id="channels" tabindex="-1"><p class="form-fallback">Чтобы запросить бесплатный аудит, позвоните нам или напишите в Telegram или по почте</p><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="form">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="form">dkruglov@outlook.com</a><a href="https://t.me/tabascoden" data-contact="telegram" data-placement="form" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></div></div>
+  <div id="channels" tabindex="-1"><p class="form-fallback">Чтобы запросить бесплатный аудит, позвоните нам или напишите по почте.</p><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="form">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="form">dkruglov@outlook.com</a></div></div>
 </form>
 </div></section>
 
-<section class="cross"><div class="wrap split"><h2>Хотите передать закупки специалисту?</h2><div><p>Персональный закупщик iiRest принимает заявки кухни, работает с поставщиками, организует дозакупки и проводит накладные.</p><p>Ориентировочная стоимость сопровождения — <strong>60 000–90 000 ₽ в месяц</strong>.</p>
+<section class="cross"><div class="wrap split"><h2>Хотите передать закупки специалисту?</h2><div><p>Персональный закупщик iiRest принимает заявки кухни, работает с поставщиками, организует дозакупки и проводит накладные.</p><p>Ориентировочная стоимость сопровождения — <strong>40 000–90 000 ₽ в месяц</strong>.</p>
 <a data-cross="" href="/#process"><strong>Как работает закупщик iiRest →</strong></a></div></div></section>
 
 </main>
 
-<footer><div class="wrap foot"><a class="logo" data-cross href="/" aria-label="iiRest — главная"><img src="/assets/landing/iirest.svg" width="142" height="40" alt="iiRest"></a><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="footer">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="footer">dkruglov@outlook.com</a><a href="https://t.me/tabascoden" data-contact="telegram" data-placement="footer" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></div>
+<footer><div class="wrap foot"><a class="logo" data-cross href="/" aria-label="iiRest — главная"><img src="/assets/landing/iirest.svg" width="142" height="40" alt="iiRest"></a><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="footer">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="footer">dkruglov@outlook.com</a></div>
 <a href="/contact/">Контакты</a><a data-cross href="/#process">Закупщик iiRest</a>
 <a data-privacy-link href="https://app.iirest.ru/legal/privacy-policy">Обработка персональных данных</a></div>
 </footer>
