@@ -11,13 +11,14 @@ release = ROOT / 'dist' / ('procurement-' + stamp)
 public = release / 'public'
 public.mkdir(parents=True, exist_ok=False)
 files = [
-    'index.html', 'brandbook/index.html', 'site.css',
+    'index.html', 'brandbook/index.html',
     'logo.svg', 'favicon.svg', 'favicon.ico', 'favicon.png',
     'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-en.txt', 'yandex_72e9869e3f8ce995.html',
-    'hero-dashboard-780.webp', 'hero-dashboard-780.jpg',
-    'agent/index.html', 'agent/agent.css', 'agent/agent.js', 'agent/manager-thinking-hero.jpg',
+    'assets/css/landing.css', 'assets/js/lead-config.js',
+    'assets/js/procurement.js', 'assets/js/lead-form.js',
 ]
-files.extend(str(p.relative_to(ROOT)).replace('\\', '/') for p in (ROOT / 'assets').rglob('*') if p.is_file())
+for folder in ('assets/fonts', 'assets/landing'):
+    files.extend(p.relative_to(ROOT).as_posix() for p in (ROOT / folder).iterdir() if p.is_file())
 manifest = {}
 for name in sorted(set(files)):
     src = ROOT / name

@@ -61,19 +61,16 @@ try:
         if not file.is_file(): return route.abort()
         route.fulfill(path=file)
     metrics.route('**/*', local_site)
-    for path in ['/agent/','/']:
-        tags.clear()
-        probe.goto('https://iirest.ru'+path+'?secret=private')
-        assert len(tags)==1
-        calls=probe.evaluate('() => window.ym.a.map(args=>Array.from(args))')
-        assert sum(call[:2]==[105886469,'init'] for call in calls)==1
-        if path=='/':
-            hits=[call[2] for call in calls if call[1]=='hit']
-            assert hits==['https://iirest.ru/']
-            assert 'private' not in json.dumps(calls)
-            probe.evaluate("document.querySelector('.app-login').addEventListener('click', e=>e.preventDefault())")
-            probe.locator('.app-login').click()
-            assert probe.evaluate("ym.a.filter(args=>args[2]==='app_transition').length")==1
+    probe.goto('https://iirest.ru/?secret=private')
+    assert len(tags)==1
+    calls=probe.evaluate('() => window.ym.a.map(args=>Array.from(args))')
+    assert sum(call[:2]==[105886469,'init'] for call in calls)==1
+    hits=[call[2] for call in calls if call[1]=='hit']
+    assert hits==['https://iirest.ru/']
+    assert 'private' not in json.dumps(calls)
+    probe.evaluate("document.querySelector('.app-login').addEventListener('click', e=>e.preventDefault())")
+    probe.locator('.app-login').click()
+    assert probe.evaluate("ym.a.filter(args=>args[2]==='app_transition').length")==1
     metrics.close()
     passed('Local simulation of production Metrika tag, canonical hit and app transition')
     for path, name in [('/', 'procurement')]:
@@ -151,13 +148,11 @@ try:
     page.wait_for_url(BASE+'/?utm_medium=test#contacts')
     expect(page.locator('#contacts a[data-contact]')).to_have_count(2)
     expect(page.locator('#contacts')).to_be_in_viewport()
-    for path in ['/brandbook/', '/agent/']:
-        page.goto(BASE+path,wait_until='domcontentloaded')
-        assert page.locator('h1').count() == 1
-        if path == '/brandbook/':
-            expect(page.locator('section')).to_have_count(10)
-            assert 'noindex' in page.locator('meta[name=robots]').get_attribute('content')
-    passed('Contacts, brandbook and retained agent page load')
+    page.goto(BASE+'/brandbook/',wait_until='domcontentloaded')
+    assert page.locator('h1').count() == 1
+    expect(page.locator('section')).to_have_count(10)
+    assert 'noindex' in page.locator('meta[name=robots]').get_attribute('content')
+    passed('Contacts and brandbook load')
     assert not errors, errors
 
     # No JS and missing handler: no enabled controls, GET leakage or fake success.
