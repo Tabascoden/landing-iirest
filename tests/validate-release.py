@@ -15,9 +15,9 @@ public=release/'public'
 manifest=json.loads((release/'manifest.json').read_text(encoding='utf-8'))
 for name,digest in manifest.items():
     assert hashlib.sha256((public/name).read_bytes()).hexdigest()==digest, name
-for excluded in ['.git','.agent','docs','New draft','_archive','info.txt','marketing.txt','zakupki']:
+for excluded in ['.git','.agent','docs','New draft','_archive','info.txt','marketing.txt','zakupki','agent','base.html']:
     assert not (public/excluded).exists(), excluded
-redirects={'/index.html':'/','/zakupki/':'/','/zakupki/index.html':'/'}
+
 class Links(HTMLParser):
     def __init__(self): super().__init__();self.links=[];self.ids=set()
     def handle_starttag(self,tag,attrs):
@@ -39,7 +39,6 @@ for file in public.rglob('*.html'):
             continue
         target=posixpath.normpath(posixpath.join(posixpath.dirname(base),unquote(url.path)))
         if url.path.endswith('/'): target+='/' if not target.endswith('/') else ''
-        target=redirects.get(target,target)
         local=public/target.lstrip('/')
         if local.is_dir(): local=local/'index.html'
         assert local.is_file(), (base,link,str(local))
@@ -50,10 +49,11 @@ robots=RobotFileParser()
 robots.parse((public/'robots.txt').read_text(encoding='utf8').splitlines())
 assert robots.site_maps()==['https://iirest.ru/sitemap.xml']
 urls={node.text for node in ET.parse(public/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
-assert urls=={'https://iirest.ru/','https://iirest.ru/agent/'}
+assert urls=={'https://iirest.ru/'}
 for bot in ['Yandex','Googlebot','OAI-SearchBot','GPTBot','ChatGPT-User','PerplexityBot']:
     assert all(robots.can_fetch(bot,url) for url in urls)
-    assert not robots.can_fetch(bot,'https://iirest.ru/brandbook/')
+    for path in ['agent/', 'zakupki/', 'brandbook/', 'llms.txt', 'llms-en.txt', 'assets/landing/procurement-og.png']:
+        assert robots.can_fetch(bot,'https://iirest.ru/'+path), (bot,path)
 home=(public/'index.html').read_text(encoding='utf8')
 parser=Links()
 parser.feed(home)
@@ -63,9 +63,14 @@ for name in ['llms.txt','llms-en.txt']:
     for link in re.findall(r'\]\((https://iirest\.ru/[^)]*)\)',guide):
         target=urlsplit(link)
         assert link in urls or (public/target.path.lstrip('/')).is_file() or (target.path=='/' and target.fragment in parser.ids), link
-for page in [home,(public/'agent/index.html').read_text(encoding='utf8')]:
-    blocks=re.findall(r'<script type="application/ld\+json">(.*?)</script>',page,re.S)
-    assert blocks and all(json.loads(block)['@type'] for block in blocks)
+for name in ['index.html','llms.txt','llms-en.txt']:
+    assert not re.search(r'/(agent|zakupki)(?:/|[?#"]|$)|ИИ-аналитик|AI analyst|\bSaaS\b', (public/name).read_text(encoding='utf8'), re.I), name
+service=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',home,re.S)[1])
+assert service['@type']=='Service' and service['url'] in urls
+assert service['mainEntityOfPage']['isPartOf']['publisher']['@id']==service['provider']['@id']
+assert f'<meta name="description" content="{service["description"]}">' in home
+assert 'content="index,follow' in home and home.count('<h1>')==1
+assert 'content="noindex' in (public/'brandbook/index.html').read_text(encoding='utf8')
 assert home.count('itemprop="acceptedAnswer"')==home.count('itemprop="mainEntity"')==7
 assert 'Verification: 72e9869e3f8ce995' in (public/'yandex_72e9869e3f8ce995.html').read_text()
 print('Robots, sitemap, AI guides, structured data and Yandex verification passed')
@@ -79,6 +84,10 @@ for path, flow in [('index.html','consultation')]:
     assert canonical in (public/'sitemap.xml').read_text(encoding='utf-8')
     assert (public/'assets/landing'/'procurement-og.png').is_file()
 conf=(release/'nginx-procurement.conf.example').read_text()
+assert 'location = /agent { return 410; }' in conf
+assert 'location ^~ /agent/ { return 410; }' in conf
+for path in ['/index.html','/zakupki','/zakupki/','/zakupki/index.html']:
+    assert 'location = '+path+' { return 301 /$is_args$args; }' in conf
 assert not (public/'audit').exists()
 assert 'data-cta="audit"' in html and 'type="file"' not in html
 for path in ['/audit', '/audit/', '/audit/index.html']:

@@ -1,7 +1,7 @@
 # Public pages are open to search and AI crawlers, including Yandex,
 # Googlebot, OAI-SearchBot, ChatGPT-User, GPTBot and PerplexityBot.
 User-agent: *
-Disallow: /brandbook/
+# Let crawlers read the brandbook noindex directive and retired URL responses.
 Allow: /
 
 Sitemap: https://iirest.ru/sitemap.xml
