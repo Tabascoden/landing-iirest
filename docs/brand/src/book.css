@@ -1,0 +1,13 @@
+*{box-sizing:border-box}body{margin:0;background:#dce2e6;color:#182e46;font:400 22px/1.42 "Golos Text",sans-serif;font-variant-numeric:tabular-nums}main{width:1280px;margin:auto}section{width:1280px;height:800px;background:white;position:relative;padding:45px 68px 52px;break-after:page;overflow:hidden}section:last-child{break-after:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between}
+header{font-size:16px;color:#1e476a;font-weight:520;border-bottom:1px solid #19385638;padding-bottom:19px}
+header span:first-child:before,.cap:before{content:"";display:inline-block;width:30px;height:3px;background:#d48b30;vertical-align:middle;margin:0 14px 3px 0}
+footer{position:absolute;bottom:29px;left:68px;right:68px;font-size:16px;color:#516273}
+h1,h2,h3,h4,p,figure{margin:0}h1,h2,h3,h4,.display{font-family:Geologica,sans-serif;font-weight:520;letter-spacing:-.044em;line-height:1.06}
+h1{font-size:96px}h2{font-size:57px;margin:29px 0 31px}h3{font-size:32px;margin-bottom:14px}h4{font-size:24px;margin-bottom:9px;letter-spacing:-.029em}p{max-width:47ch;text-wrap:pretty}small,figcaption{font-size:17px;line-height:1.4;color:#516273}
+svg,img{display:block}svg{width:100%;height:auto}b{font-weight:580}.ivory{background:#f6f4ef}.navy{background:#193856;color:white}.navy footer,.navy header,.navy small{color:#dfebf4;border-color:#ffffff3b}
+.cap{font-size:15px;font-weight:590;letter-spacing:.115em;text-transform:uppercase}.abs{position:absolute}.center{display:grid;place-items:center}.col{display:grid;grid-template-columns:1fr 1fr;gap:56px}.stack{display:grid;gap:28px;align-content:start}.line{border-top:1px solid #19385638;padding-top:23px}.mini{font-size:19px}.quote{border-left:5px solid #d48b30;padding:23px 30px;font-size:23px;background:white}.shadow{box-shadow:0 10px 38px #182e461f}
+nav{background:#122b43;color:white;display:flex;align-items:center;justify-content:center;gap:22px;padding:13px 6px;font-size:15px}nav a,nav button{font:inherit;background:none;color:white;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}a[hidden]{display:none}
+@media screen{main{zoom:var(--scale,1)}section{margin-bottom:22px}section:last-child{margin:0}}
+@page{size:1280px 800px;margin:0}@media print{nav{display:none}*{print-color-adjust:exact}main{margin:0}}
+

@@ -1,0 +1,14 @@
+.playwright-mcp/
+_archive/**/*.zip
+dist/
+.agent/python-deps/
+.agent/procurement-*
+
+# Local previews, reports and Python caches
+/debug.log
+__pycache__/
+*.pyc
+/docs/concepts/
+/docs/qa/
+/docs/brand/proof/
+/docs/brand/iiRest-Fold.zip

@@ -1,0 +1,27 @@
+@font-face{font-family:'Golos Text';src:url('../03-fonts/golos-text.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Geologica';src:url('../03-fonts/geologica.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --ii-navy: #193856;
+  --ii-amber: #D48B30;
+  --ii-ink: #182E46;
+  --ii-ivory: #F6F4EF;
+  --ii-action: #204973;
+  --ii-link: #1E476A;
+  --ii-white: #FFFFFF;
+  --ii-mono: #101A22;
+  --ii-secondary: #516273;
+  --ii-line: #D6DDE3;
+
+  --ii-heading: "Geologica", sans-serif;
+  --ii-text: "Golos Text", sans-serif;
+  --ii-button-radius: 6px;
+  --ii-panel-radius: 3px;
+}
+.ii-heading{font:540 clamp(2.25rem,4.8vw,4.5rem)/1.04 var(--ii-heading);letter-spacing:-.047em;color:var(--ii-ink)}
+.ii-text{font:400 1.0625rem/1.55 var(--ii-text);color:var(--ii-ink)}
+.ii-button{display:inline-flex;align-items:center;justify-content:center;padding:16px 24px;background:var(--ii-action);border:0;border-radius:var(--ii-button-radius);color:#fff;font:520 1rem/1.3 var(--ii-text);text-decoration:none;cursor:pointer}
+.ii-button:hover{background:var(--ii-ink)}
+.ii-button:focus-visible{outline:3px solid var(--ii-amber);outline-offset:4px}
+.ii-data{font-variant-numeric:tabular-nums;text-align:right}
+.ii-logo{height:40px;width:auto;display:block}
+@media(max-width:700px){.ii-logo{height:31px}}

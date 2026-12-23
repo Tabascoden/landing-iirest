@@ -1,0 +1,18 @@
+# Merge into the EXISTING HTTPS server block; never replace TLS settings blindly.
+# Root must point to the allowlisted public/ directory produced by package-release.py.
+location = / { try_files /index.html =404; }
+location = /contact { return 301 "/$is_args$args#contacts"; }
+location = /contact/ { return 301 "/$is_args$args#contacts"; }
+location = /audit/ { return 301 "/$is_args$args#audit"; }
+location = /audit { return 301 "/$is_args$args#audit"; }
+location = /audit/index.html { return 301 "/$is_args$args#audit"; }
+location = /index.html { return 301 /$is_args$args; }
+location = /zakupki { return 301 /$is_args$args; }
+location = /zakupki/ { return 301 /$is_args$args; }
+location = /zakupki/index.html { return 301 /$is_args$args; }
+location = /contact/index.html { return 301 "/$is_args$args#contacts"; }
+location = /brandbook/ { add_header X-Robots-Tag "noindex, follow" always; }
+location ~ ^/(?:\.git|\.agent|\.agents|\.codex|\.playwright-mcp|_archive|docs|deploy|scripts|tests|New%20draft)(?:/|$) { return 404; }
+location ~ ^/(?:info|marketing)\.txt$ { return 404; }
+# Keep existing /agent/ behavior. General static file serving:
+location / { try_files $uri $uri/ =404; }

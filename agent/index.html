@@ -11,7 +11,7 @@
   <meta name="googlebot" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
   <meta name="yandex" content="index,follow,max-snippet:-1,max-image-preview:large" />
   <link rel="canonical" href="https://iirest.ru/agent/" />
-  <link rel="alternate" type="text/markdown" href="https://iirest.ru/llms.txt" title="LLMs (RU+EN)" />
+  <link rel="alternate" type="text/markdown" href="https://iirest.ru/llms.txt" title="Об услугах iiRest на русском" />
   <link rel="alternate" type="text/markdown" href="https://iirest.ru/llms-en.txt" title="LLMs (EN)" />
   <link rel="alternate" hreflang="ru-RU" href="https://iirest.ru/agent/" />
   <link rel="alternate" hreflang="x-default" href="https://iirest.ru/agent/" />
@@ -70,6 +70,7 @@
       "url": "https://iirest.ru/agent/"
     },
     "publisher": {
+      "@id": "https://iirest.ru/#organization",
       "@type": "Organization",
       "name": "iiRest",
       "url": "https://iirest.ru/"
@@ -134,6 +135,7 @@
   </script>
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
+    if (['iirest.ru', 'www.iirest.ru'].includes(location.hostname)) {
     (function (m, e, t, r, i, k, a) {
       m[i] = m[i] || function () {
         (m[i].a = m[i].a || []).push(arguments);
@@ -157,6 +159,7 @@
       trackHash: true,
       ecommerce: "dataLayer"
     });
+    }
   </script>
   <!-- /Yandex.Metrika counter -->
 </head>
@@ -176,7 +179,7 @@
         <a href="../index.html">Продукты</a>
         <a href="../zakupki/index.html">Закупки</a>
         <a href="index.html" aria-current="page">ИИ-аналитик</a>
-        <a href="../contact/index.html">Контакты</a>
+        <a href="/#contacts">Контакты</a>
       </nav>
 
     </div>
@@ -405,8 +408,7 @@
       <div class="footer-brand"><strong>iiRest</strong> © 2026</div>
       <div class="footer-links">
         <a href="mailto:dkruglov@outlook.com" data-track-goal="contact_email">dkruglov@outlook.com</a>
-        <a href="https://t.me/tabascoden" target="_blank" rel="noopener noreferrer"
-          data-track-goal="contact_telegram">Telegram</a>
+
         <a href="https://max.ru/u/f9LHodD0cOJpI81NPVc5_l0T62eCSPDfkmxLUmDs4HoEdcl6RTxsCxSdbXw" target="_blank"
           rel="noopener noreferrer" data-track-goal="contact_max">MAX</a>
         <a href="https://app.iirest.ru/legal/public-offer" target="_blank" rel="noopener noreferrer"
@@ -423,7 +425,7 @@
 
   <div class="toast" role="status" aria-live="polite" hidden data-toast></div>
 
-  <script src="agent.js?v=20260609-analytics" defer></script>
+  <script src="agent.js?v=20261222-metrics" defer></script>
 </body>
 
 </html>

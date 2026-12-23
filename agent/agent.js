@@ -46,7 +46,7 @@
         });
       }
 
-      var appLink = target.closest("a[href^='https://app.iirest.ru']");
+      var appLink = target.closest("a[href^='https://app.iirest.ru']:not([href*='/legal/'])");
       if (appLink) {
         trackGoal("app_transition", {
           href: appLink.getAttribute("href")
@@ -95,7 +95,7 @@
       },
       {
         question: "Слабый вторник. Что придумать без скидки?",
-        answer: "Лучше не снижать цену на все меню. По данным продаж соберите вечернее комбо: паста + лимонад + десерт.\n\nМаржа по набору 67%, блюда быстро готовятся, а ожидаемый рост среднего чека 280–340 ₽. Могу сразу набросать текст поста для MAX и Telegram.",
+        answer: "Лучше не снижать цену на все меню. По данным продаж соберите вечернее комбо: паста + лимонад + десерт.\n\nМаржа по набору 67%, блюда быстро готовятся, а ожидаемый рост среднего чека 280–340 ₽. Могу сразу набросать текст поста для MAX.",
         userTime: "17:12",
         agentTime: "17:15",
         metrics: [
@@ -178,10 +178,10 @@
     }
 
     function createMessage(role, author, text, time) {
-      var message = createNode("div", "telegram-message telegram-message-" + role);
-      var authorNode = createNode("span", "telegram-author", author);
-      var textNode = createNode("div", "telegram-text", text || "");
-      var timeNode = createNode("span", "telegram-time", time || "15:35");
+      var message = createNode("div", "demo-chat-message demo-chat-message-" + role);
+      var authorNode = createNode("span", "demo-chat-author", author);
+      var textNode = createNode("div", "demo-chat-text", text || "");
+      var timeNode = createNode("span", "demo-chat-time", time || "15:35");
 
       message.appendChild(authorNode);
       message.appendChild(textNode);
@@ -195,7 +195,7 @@
     }
 
     function createTyping() {
-      var typing = createNode("div", "telegram-typing");
+      var typing = createNode("div", "demo-chat-typing");
       typing.appendChild(createNode("i"));
       typing.appendChild(createNode("i"));
       typing.appendChild(createNode("i"));
@@ -203,10 +203,10 @@
     }
 
     function createMetrics(items) {
-      var metrics = createNode("div", "telegram-metrics");
+      var metrics = createNode("div", "demo-chat-metrics");
 
       items.forEach(function (item) {
-        var card = createNode("div", "telegram-metric " + item.tone);
+        var card = createNode("div", "demo-chat-metric " + item.tone);
         card.appendChild(createNode("span", "", item.label));
         card.appendChild(createNode("strong", "", item.value));
         metrics.appendChild(card);
@@ -216,10 +216,10 @@
     }
 
     function createRecommendations(items) {
-      var list = createNode("div", "telegram-recommendations");
+      var list = createNode("div", "demo-chat-recommendations");
 
       items.forEach(function (item) {
-        list.appendChild(createNode("span", "telegram-recommendation", item));
+        list.appendChild(createNode("span", "demo-chat-recommendation", item));
       });
 
       return list;
