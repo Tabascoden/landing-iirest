@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="iiRest — персональный закупщик для ресторана">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/geologica.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/css/landing.css">
+<link rel="stylesheet" href="/assets/css/landing.css?v=20261228-modules">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Service",
@@ -71,7 +71,7 @@
   }
 }</script>
 <script src="/assets/js/lead-config.js?v=20261222-metrics" defer></script>
-<script src="/assets/js/procurement.js?v=20261222-metrics" defer></script>
+<script src="/assets/js/procurement.js?v=20261228-modules" defer></script>
 <script src="/assets/js/lead-form.js?v=20261222-metrics" defer></script>
 </head>
 <body data-flow="consultation" data-version="procurement-v2">
@@ -132,31 +132,72 @@
   <p class="scope-intro">Ведём закупки от заявки кухни до отчёта руководителю. Оперативно решаем срочные вопросы, например, когда поставка сорвалась или нужно найти замену.</p>
   <div class="scope-grid">
     <article>
+      <svg class="scope-icon" viewBox="0 0 100 88" aria-hidden="true">
+        <path fill="#fff" d="M20 17h46v62H20z"/>
+        <path d="M29 36h27M29 47h17M29 58h11"/>
+        <path fill="currentColor" d="M32 11h22v12H32z"/>
+        <circle fill="currentColor" cx="69" cy="58" r="21"/>
+        <path d="m58 58 7 7 14-15" stroke-width="5"/>
+      </svg>
       <span aria-hidden="true">01</span>
       <h3>Ежедневные закупки</h3>
       <p>Получаем заявки от кухни, сравниваем цены и условия поставщиков, <strong>формируем и отправляем заказы</strong>.</p>
     </article>
     <article>
+      <svg class="scope-icon" viewBox="0 0 100 88" aria-hidden="true">
+        <path fill="currentColor" d="m11 31 31-15 30 15-30 15Z"/>
+        <path fill="#fff" d="M11 31v32l31 15 30-15V31L42 46Z"/>
+        <path d="M42 46v32M27 24l31 14v12"/>
+        <circle fill="#fff" cx="65" cy="35" r="22"/>
+        <circle fill="currentColor" stroke="none" cx="65" cy="35" r="14"/>
+        <path d="m81 51 13 13" stroke-width="7"/>
+      </svg>
       <span aria-hidden="true">02</span>
       <h3>Поиск продуктов и поставщиков</h3>
       <p>Подбираем продукты для новых блюд, ищем аналоги и <strong>договариваемся о ценах и условиях поставки</strong>.</p>
     </article>
     <article>
+      <svg class="scope-icon" viewBox="0 0 100 88" aria-hidden="true">
+        <path fill="#fff" d="M22 26h44v38H22z"/>
+        <path fill="currentColor" d="M66 37h14l12 15v12H66z"/>
+        <path d="M7 35h25M14 45h24M3 55h26" stroke-width="4"/>
+        <path d="M68 52h22"/>
+        <g fill="var(--navy)">
+          <circle cx="39" cy="66" r="8"/>
+          <circle cx="78" cy="66" r="8"/>
+        </g>
+      </svg>
       <span aria-hidden="true">03</span>
       <h3>Недовозы и срочные закупки</h3>
       <p>Решаем вопросы с задержками, пересортом и отсутствующими позициями. <strong>Организуем допоставку или согласовываем замену с шефом.</strong></p>
     </article>
     <article>
+      <svg class="scope-icon" viewBox="0 0 100 88" aria-hidden="true">
+        <path d="M18 26h44v52H18z" fill="currentColor"/>
+        <path fill="#fff" d="M32 12h38l12 12v42H32z"/>
+        <path d="M70 12v13h12M43 30h15M43 40h27M43 50h21"/>
+        <path fill="currentColor" d="m55 69 25-25 9 9-25 25-13 4z"/>
+      </svg>
       <span aria-hidden="true">04</span>
       <h3>Накладные и расхождения</h3>
       <p>Сверяем накладные с фактической приёмкой, <strong>разбираем расхождения</strong> и при наличии доступа проводим документы в вашей системе.</p>
     </article>
     <article>
+      <svg class="scope-icon" viewBox="0 0 100 88" aria-hidden="true">
+        <path fill="#fff" d="M9 45h38v31H9zM53 45h38v31H53z"/>
+        <path fill="currentColor" d="M31 9h38v30H31z"/>
+        <path d="M46 10v11h8V10M23 46v11h9V46M68 46v11h9V46M15 69h9M59 69h9M37 32h9"/>
+      </svg>
       <span aria-hidden="true">05</span>
       <h3>Остатки и запасы</h3>
       <p>Анализируем складские остатки, рассчитываем потребность в продуктах и <strong>помогаем избежать избыточных закупок и отсутствия запаса</strong>.</p>
     </article>
     <article>
+      <svg class="scope-icon" viewBox="0 0 100 88" aria-hidden="true">
+        <path fill="#fff" d="M13 54h15v22H13zm29-14h15v36H42z"/>
+        <path fill="currentColor" d="M71 25h15v51H71Z"/>
+        <path d="m11 41 31-20 11 5L81 7M67 7h14v12" stroke-width="4"/>
+      </svg>
       <span aria-hidden="true">06</span>
       <h3>Аналитика и отчётность</h3>
       <p>Отслеживаем изменения цен, оцениваем работу поставщиков и <strong>готовим рекомендации по снижению закупочных расходов</strong>.</p>
@@ -164,39 +205,43 @@
   </div>
 </section>
 
-<section class="wrap block" id="example">
-  <h2>Делегируйте закупки, сохраняя контроль</h2>
-  <p class="scope-intro">Мы разработали собственную ИТ-систему iiRest, которая позволяет отслеживать работу закупщика и проверять каждое закупочное решение.</p>
-  <figure class="purchase-screen">
-    <figcaption>
-      <h3>Матрица цен</h3>
-      <p>Видно, какие предложения поставщиков были доступны на момент закупки и по каким ценам можно было приобрести каждый продукт.</p>
-    </figcaption>
-    <a href="/assets/landing/iirest-matrix.png" target="_blank" rel="noopener" aria-label="Увеличить снимок «Матрица цен» в новой вкладке">
-      <img loading="lazy" width="1112" height="583" src="/assets/landing/iirest-matrix.png" alt="Цены трёх поставщиков на томаты черри, тыкву, грибы и зелень с пересчётом на единицу товара.">
-      <span aria-hidden="true">Увеличить ↗</span>
-    </a>
-  </figure>
-  <figure class="purchase-screen">
-    <figcaption>
-      <h3>Формирование заказа</h3>
-      <p>Закупщик распределяет позиции между поставщиками с учётом стоимости, качества продуктов, минимальных заказов и условий доставки.</p>
-    </figcaption>
-    <a href="/assets/landing/iirest-orders.png" target="_blank" rel="noopener" aria-label="Увеличить снимок «Формирование заказа» в новой вкладке">
-      <img loading="lazy" width="1056" height="718" src="/assets/landing/iirest-orders.png" alt="Заказ разделён между двумя поставщиками. Для каждой позиции видны количество, цена и сумма.">
-      <span aria-hidden="true">Увеличить ↗</span>
-    </a>
-  </figure>
-  <figure class="purchase-screen">
-    <figcaption>
-      <h3>История и аналитика</h3>
-      <p>Каждая заявка, предложения поставщиков и итоговый заказ сохраняются в системе. Вы можете проверить и обсудить любое закупочное решение.</p>
-    </figcaption>
-    <a href="/assets/landing/iirest-analysis.png" target="_blank" rel="noopener" aria-label="Увеличить снимок «История и аналитика» в новой вкладке">
-      <img loading="lazy" width="1056" height="286" src="/assets/landing/iirest-analysis.png" alt="Аналитика по 21 позиции. Собранная корзина стоит 8 232,60 ₽, самая дешёвая — 8 129,34 ₽, средняя — 11 243,64 ₽.">
-      <span aria-hidden="true">Увеличить ↗</span>
-    </a>
-  </figure>
+<section class="block" id="example" aria-labelledby="example-title">
+  <div class="wrap">
+    <h2 id="example-title">Делегируйте закупки, сохраняя контроль</h2>
+    <p class="scope-intro">Мы разработали собственную ИТ-систему iiRest, которая позволяет отслеживать работу закупщика и проверять каждое закупочное решение.</p>
+    <div class="module-viewer">
+      <div class="purchase-screen">
+        <div class="screen-copy">
+          <h3>Матрица цен</h3>
+          <p>Видно, какие предложения поставщиков были доступны на момент закупки и по каким ценам можно было приобрести каждый продукт.</p>
+        </div>
+        <a href="/assets/landing/iirest-matrix.png" target="_blank" rel="noopener" aria-label="Увеличить снимок «Матрица цен» в новой вкладке">
+          <img loading="lazy" width="1112" height="583" src="/assets/landing/iirest-matrix.png" alt="Цены трёх поставщиков на томаты черри, тыкву, грибы и зелень с пересчётом на единицу товара.">
+          <span aria-hidden="true">Увеличить ↗</span>
+        </a>
+      </div>
+      <div class="purchase-screen">
+        <div class="screen-copy">
+          <h3>Формирование заказа</h3>
+          <p>Закупщик распределяет позиции между поставщиками с учётом стоимости, качества продуктов, минимальных заказов и условий доставки.</p>
+        </div>
+        <a href="/assets/landing/iirest-orders.png" target="_blank" rel="noopener" aria-label="Увеличить снимок «Формирование заказа» в новой вкладке">
+          <img loading="lazy" width="1056" height="718" src="/assets/landing/iirest-orders.png" alt="Заказ разделён между двумя поставщиками. Для каждой позиции видны количество, цена и сумма.">
+          <span aria-hidden="true">Увеличить ↗</span>
+        </a>
+      </div>
+      <div class="purchase-screen">
+        <div class="screen-copy">
+          <h3>История и аналитика</h3>
+          <p>Каждая заявка, предложения поставщиков и итоговый заказ сохраняются в системе. Вы можете проверить и обсудить любое закупочное решение.</p>
+        </div>
+        <a href="/assets/landing/iirest-analysis.png" target="_blank" rel="noopener" aria-label="Увеличить снимок «История и аналитика» в новой вкладке">
+          <img loading="lazy" width="1056" height="286" src="/assets/landing/iirest-analysis.png" alt="Аналитика по 21 позиции. Собранная корзина стоит 8 232,60 ₽, самая дешёвая — 8 129,34 ₽, средняя — 11 243,64 ₽.">
+          <span aria-hidden="true">Увеличить ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="onsite" class="tech" aria-labelledby="work-title">
@@ -226,7 +271,7 @@
       <summary>Как мы работаем с вашей системой учёта?</summary>
       <p>При наличии доступа закупщик может проводить накладные и отслеживать остатки. Если данные склада актуальны, он заранее готовит заявку на пополнение запасов и передаёт её на подтверждение шефу или ответственному сотруднику кухни.</p>
     </details>
-    <p class="work-saving">По нашему опыту, уже в первые недели работы с iiRest рестораны экономят <strong>около 5% на закупках</strong>.</p>
+    <p class="work-saving">По нашему опыту, уже в первые недели работы с iiRest рестораны экономят <strong>около 5% на закупках.</strong></p>
   </div>
 </section>
 

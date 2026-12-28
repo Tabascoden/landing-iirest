@@ -126,6 +126,83 @@
   document.addEventListener('lead:accepted', () => { accepted = true; updateSticky(); });
   updateSticky();
 
+  // Без JavaScript все примеры остаются доступны друг за другом.
+  const viewer = document.querySelector('.module-viewer');
+  if (viewer) {
+    const panels = Array.from(viewer.querySelectorAll('.purchase-screen'));
+    const list = document.createElement('div');
+    list.className = 'module-tabs';
+    list.setAttribute('role', 'tablist');
+    list.setAttribute('aria-label', 'Модули iiRest');
+    const vertical = window.matchMedia('(min-width: 960px)');
+    function setOrientation() {
+      list.setAttribute('aria-orientation', vertical.matches ? 'vertical' : 'horizontal');
+    }
+    setOrientation();
+    vertical.addEventListener('change', setOrientation);
+
+    const tabs = panels.map((panel, index) => {
+      const tab = document.createElement('button');
+      const title = panel.querySelector('h3').textContent;
+      tab.type = 'button';
+      tab.id = 'module-tab-' + index;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-label', title);
+      tab.innerHTML = '<span class="module-number" aria-hidden="true"></span>' +
+        '<span class="module-title"></span><span class="module-description"></span>';
+      tab.querySelector('.module-number').textContent = String(index + 1).padStart(2, '0');
+      tab.querySelector('.module-title').textContent = title;
+      const description = tab.querySelector('.module-description');
+      description.textContent = panel.querySelector('p').textContent;
+      description.id = 'module-description-' + index;
+      tab.setAttribute('aria-describedby', description.id);
+      panel.id = 'module-panel-' + index;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.setAttribute('aria-controls', panel.id);
+      tab.addEventListener('click', () => selectModule(index));
+      list.append(tab);
+      return tab;
+    });
+
+    function selectModule(active) {
+      tabs.forEach((tab, index) => {
+        const selected = index === active;
+        tab.tabIndex = selected ? 0 : -1;
+        tab.setAttribute('aria-selected', String(selected));
+        panels[index].toggleAttribute('inert', !selected);
+      });
+    }
+    list.addEventListener('keydown', event => {
+      const index = tabs.indexOf(event.target);
+      let next;
+      if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else if (event.key === (vertical.matches ? 'ArrowDown' : 'ArrowRight')) next = (index + 1) % tabs.length;
+      else if (event.key === (vertical.matches ? 'ArrowUp' : 'ArrowLeft')) next = (index + tabs.length - 1) % tabs.length;
+      else return;
+      event.preventDefault();
+      selectModule(next);
+      tabs[next].focus();
+    });
+    selectModule(0);
+    viewer.prepend(list);
+  }
+
+  if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.replace('is-pending', 'is-revealed');
+        reveal.unobserve(entry.target);
+      }
+    }, { threshold: 0.16 });
+    document.querySelectorAll('.scope-grid article, #onsite li, #onsite .work-saving').forEach(element => {
+      element.classList.add('is-pending');
+      reveal.observe(element);
+    });
+  }
+
   // No Webvisor or automatic link/query capture on pages collecting personal data.
   // Goals use an explicit allowlist above; canonical URL excludes arbitrary queries.
   if (location.hostname === 'iirest.ru' || location.hostname === 'www.iirest.ru') {
