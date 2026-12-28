@@ -29,7 +29,7 @@
     }
     contactDialog = document.createElement('dialog');
     contactDialog.setAttribute('aria-labelledby', 'dialog-title');
-    contactDialog.innerHTML = '<button class="close" aria-label="Закрыть">×</button><h2 id="dialog-title">Как и когда с вами лучше связаться?</h2>';
+    contactDialog.innerHTML = '<button class="close" aria-label="Закрыть">×</button><h2 id="dialog-title"></h2>';
     contactDialog.append(formSection);
     document.body.append(contactDialog);
     contactDialog.querySelector('button').addEventListener('click', () => contactDialog.close());
@@ -91,7 +91,8 @@
       event.preventDefault();
       setMenu(false);
       if (contactDialog) {
-        contactDialog.querySelector('h2').textContent = audit ? 'Бесплатный экспресс-аудит' : 'Как и когда с вами лучше связаться?';
+        contactDialog.querySelector('h2').textContent = audit ? 'Бесплатный экспресс-аудит' :
+          source === 'consulting' ? 'Обсудить стоимость' : 'Обсудить закупки';
         contactDialog.showModal();
         formSection.querySelector('.success, #contact:enabled, #channels').focus();
         return;

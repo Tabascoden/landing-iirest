@@ -28,6 +28,19 @@
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
   }
 
+  // n8n prints every extra JSON field in the MAX chat. Send only display fields.
+  function maxNotification({ contact, message }, source) {
+    const topics = {
+      audit: 'Бесплатный экспресс-аудит',
+      consulting: 'Стоимость сопровождения закупок',
+      hero: 'Сотрудничество по закупкам',
+      outsourcing: 'Сотрудничество по закупкам'
+    };
+    const payload = { source: 'iirest.ru', form: topics[source] || 'Консультация по закупкам', contact };
+    if (message) payload.message = message;
+    return payload;
+  }
+
   document.querySelectorAll('[data-lead-form]').forEach(form => {
     let flow = pageFlow;
     const fields = form.elements;
@@ -47,9 +60,6 @@
         if (pending || audit === (flow === 'audit')) return;
         flow = audit ? 'audit' : pageFlow;
         form.dataset.form = 'procurement-' + flow;
-        form.querySelector('#callback-time').hidden = audit;
-        fields.message.disabled = audit;
-        fields.message.required = !audit;
         auditHint.hidden = !audit;
         if (submitted) form.reset();
         submitted = attempted = started = false;
@@ -73,7 +83,6 @@
       } else {
         const value = input.value.trim();
         if (value.length > limits[name]) error = 'Не больше ' + limits[name] + ' символов';
-        else if (name === 'message' && input.required && !value) error = 'Укажите удобное время для связи';
         else if (name === 'contact' && !parseContact(value)) error = 'Укажите телефон или email';
       }
       form.querySelector('#' + name + '-error').textContent = error;
@@ -90,6 +99,22 @@
       if (ready && edited.has(event.target.name)) validate(event.target.name);
     });
 
+    function buildPayload(values) {
+      if (maxWebhook) return maxNotification(values, source());
+      const currentFingerprint = JSON.stringify(values);
+      if (currentFingerprint !== fingerprint) { fingerprint = currentFingerprint; id = requestId(); createdAt = new Date().toISOString(); logicalSource = source(); }
+      const utm = {};
+      const params = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(key => {
+        if (params.has(key)) utm[key] = params.get(key).trim().slice(0, 200);
+      });
+      return {
+        source: 'iirest.ru', form: form.dataset.form, page: form.dataset.canonical,
+        landing_version: window.iiRest.version, request_id: id, cta_source: logicalSource,
+        ...values, ...parseContact(values.contact), consent: { accepted: true, version: config.consentVersion }, utm, createdAt
+      };
+    }
+
     // Registered even when unconfigured: never permit a native POST/GET fallback.
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -105,33 +130,14 @@
         return;
       }
       const values = Object.fromEntries(Object.keys(limits).map(name => [name, fields.namedItem(name)?.value.trim() || '']));
-      if (flow === 'audit') values.message = '';
-      const currentFingerprint = JSON.stringify(values);
-      if (currentFingerprint !== fingerprint) { fingerprint = currentFingerprint; id = requestId(); createdAt = new Date().toISOString(); logicalSource = source(); }
-      const utm = {};
-      const params = new URLSearchParams(location.search);
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(key => {
-        if (params.has(key)) utm[key] = params.get(key).trim().slice(0, 200);
-      });
-      const payload = {
-        source: 'iirest.ru', form: form.dataset.form, page: form.dataset.canonical,
-        landing_version: window.iiRest.version, request_id: id, cta_source: logicalSource,
-        ...values, ...parseContact(values.contact), consent: { accepted: true, version: config.consentVersion }, utm, createdAt
-      };
-      if (maxWebhook) {
-        // The existing MAX workflow reads the original form names and message.
-        payload.form = flow === 'audit' ? 'contact' : 'zakupki-consult';
-        payload.message = flow === 'audit'
-          ? 'Заявка на бесплатный экспресс-аудит'
-          : 'Консультация по закупкам. Удобное время для связи: ' + values.message;
-        if (!payload.email && !payload.phone) payload.phone = values.contact.replace(/\D/g, '');
-      }
+      const payload = buildPayload(values);
+      const submittedSource = payload.cta_source || source();
       pending = true;
       fieldset.disabled = true;
       form.setAttribute('aria-busy', 'true');
       button.textContent = 'Отправляем…';
       status.className = 'form-status'; status.textContent = 'Отправляем заявку…';
-      track('submit_attempt', { cta_source: logicalSource });
+      track('submit_attempt', { cta_source: submittedSource });
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
       let errorType = 'network';
@@ -157,13 +163,13 @@
         fieldset.hidden = true;
         status.className = 'form-status success';
         status.setAttribute('tabindex', '-1');
-        status.textContent = maxWebhook ? (flow === 'audit' ? 'Заявка на экспресс-аудит отправлена.' : 'Заявка отправлена. Свяжемся с вами в указанное время.') : {
-          consultation: 'Заявка принята. Свяжемся с вами в указанное время.',
+        status.textContent = maxWebhook ? (flow === 'audit' ? 'Заявка на экспресс-аудит отправлена.' : 'Заявка отправлена. Мы свяжемся с вами.') : {
+          consultation: 'Заявка принята. Мы свяжемся с вами.',
           audit: 'Заявка на аудит принята. Свяжемся с вами, чтобы согласовать период и способ передачи данных',
           contact: 'Заявка принята. Свяжемся с вами, чтобы обсудить задачу'
         }[flow];
         status.focus();
-        track('submit_success', { cta_source: logicalSource });
+        track('submit_success', { cta_source: submittedSource });
         document.dispatchEvent(new Event('lead:accepted'));
       } catch (error) {
         if (controller.signal.aborted) errorType = 'timeout';

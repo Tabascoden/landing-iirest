@@ -299,7 +299,8 @@ footer{border-top:1px solid var(--line);font-size:.9rem}
 /* Связь с командой */
 fieldset{border:0;margin:20px 0 0;padding:0}
 .entry{display:flex;gap:10px;flex-wrap:wrap;margin:7px 0}
-.entry input{background:white;border-radius:6px;border:1px solid #82909e;padding:14px 10px;font:inherit;font-size:1rem;flex:1 1 295px;color:inherit}
+.entry :is(input,textarea){background:white;border-radius:6px;border:1px solid #82909e;padding:14px 10px;font:inherit;font-size:1rem;flex:1 1 295px;color:inherit;width:100%}
+.entry textarea{resize:vertical;min-height:5rem;line-height:1.4}
 .entry .button{flex:auto}
 .agree{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:.875rem}
 .agree a{text-decoration:underline}
@@ -318,13 +319,12 @@ dialog::backdrop{background:#10294199}
 dialog .close{position:absolute;right:10px;top:7px;font-size:1.65rem;width:40px;height:40px}
 dialog h2{font-size:1.8rem;margin:12px 0}
 #consultation fieldset{min-inline-size:0}
-#consultation .entry input{width:100%}
 #consultation [type=submit]{margin-top:16px;width:100%}
 #consultation .field-error:not(:empty){margin-bottom:10px}
 @media(max-width:480px){
   dialog:has(#consultation){padding:32px 18px 14px;max-height:92dvh}
   dialog #dialog-title{font-size:1.5rem}
-  #consultation .entry input{padding:12px 8px}
+  #consultation .entry :is(input,textarea){padding:12px 8px}
 }
 dialog p{color:var(--sub);margin-top:12px}
 dialog .channels,.enquiry .channels{display:grid;gap:0}
