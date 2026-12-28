@@ -71,7 +71,7 @@ assert service['mainEntityOfPage']['isPartOf']['publisher']['@id']==service['pro
 assert f'<meta name="description" content="{service["description"]}">' in home
 assert 'content="index,follow' in home and home.count('<h1>')==1
 assert 'content="noindex' in (public/'brandbook/index.html').read_text(encoding='utf8')
-assert home.count('itemprop="acceptedAnswer"')==home.count('itemprop="mainEntity"')==7
+assert home.count('itemprop="acceptedAnswer"')==home.count('itemprop="mainEntity"')==12
 assert 'Verification: 72e9869e3f8ce995' in (public/'yandex_72e9869e3f8ce995.html').read_text()
 print('Robots, sitemap, AI guides, structured data and Yandex verification passed')
 print(f'Validated {len(manifest)} public files; hashes, local links, duplicate IDs and private exclusions passed')

@@ -121,7 +121,7 @@ try:
             expect(page.locator('dialog #contact')).to_be_focused()
             page.keyboard.press('Escape')
             questions = page.locator('#faq details')
-            expect(questions).to_have_count(7)
+            expect(questions).to_have_count(12)
             for question in questions.all():
                 question.locator('summary').press('Enter')
                 expect(question.locator('p')).to_be_visible()
