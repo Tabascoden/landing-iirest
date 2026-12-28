@@ -101,7 +101,10 @@ try:
             expect(page.locator('dialog')).to_be_visible()
             expect(page.locator('dialog [name=consent]')).to_be_visible()
             page.locator('dialog [type=submit]').click()
-            expect(page.locator('#message-error')).to_contain_text('Укажите удобное время')
+            expect(page.locator('textarea#message')).to_have_accessible_name('Комментарий (необязательно)')
+            expect(page.locator('#message')).to_have_attribute('maxlength','1000')
+            expect(page.locator('#message-error')).to_be_empty()
+            assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
             page.keyboard.press('Escape')
             expect(page.locator('dialog')).to_be_hidden()
             screens = page.locator('#example .purchase-screen')
@@ -151,7 +154,7 @@ try:
             page.keyboard.press('Escape')
         page.locator('[data-cta=audit]').click()
         expect(page.locator('dialog #contact')).to_be_focused()
-        expect(page.locator('#message')).to_be_hidden()
+        expect(page.locator('textarea#message')).to_be_editable()
         expect(page.locator('#audit-hint')).to_be_visible()
         expect(page.locator('input[type=file]')).to_have_count(0)
         assert page.url==BASE+'/?utm_medium=test&secret=value'
@@ -160,7 +163,7 @@ try:
         page.wait_for_url(BASE+'/?utm_medium=test#audit')
         expect(page.locator('dialog #audit-hint')).to_be_visible()
         assert page.evaluate("events.map(e=>e[2])")==['audit_form_view']
-    passed('Layout, keyboard, contact-only audit and legacy links')
+    passed('Layout, keyboard, optional comment and legacy links')
     page.set_viewport_size(dict(width=1440,height=900))
     page.goto(BASE+'/contact/?utm_medium=test')
     page.wait_for_url(BASE+'/?utm_medium=test#contacts')
@@ -196,17 +199,23 @@ try:
         deliveries.append(request.post_data_json if 'application/json' in request.headers['content-type'] else request.post_data_buffer)
         route.fulfill(status=200,content_type='application/json',body=reply)
     ctx.route(webhook,capture_max)
-    for mode,reply in [('hero','{"message":"Workflow was started"}'),('outsourcing',''),('audit',''),('audit','{"ok":true}')]:
-        page.goto(BASE+'/?case='+str(len(deliveries)))
+    question = 'У нас два ресторана.\nМожно обсудить условия после 14:00?'
+    for mode,topic,comment,reply in [
+        ('hero','Сотрудничество по закупкам',question,'{"message":"Workflow was started"}'),
+        ('outsourcing','Сотрудничество по закупкам','  ',''),
+        ('header','Консультация по закупкам','','ok'),
+        ('consulting','Стоимость сопровождения закупок','Как рассчитывается цена для сети?',''),
+        ('audit','Бесплатный экспресс-аудит','',''),
+        ('audit','Бесплатный экспресс-аудит','Какие документы нужны?\n'+'Я'*970,'{"ok":true}')
+    ]:
+        page.goto(BASE+'/?utm_source=test&case='+str(len(deliveries)))
         page.locator('[data-cta='+mode+']').click()
         expect(page.locator('dialog [data-contact=max]')).to_have_attribute('href',re.compile('^https://max[.]ru/u/'))
-        page.fill('#contact','89001234567')
+        contact = 'buyer@example.org' if mode=='consulting' else '+7 (900) 123-45-67'
+        page.fill('#contact',contact)
         page.check('[name=consent]')
-        if mode!='audit':
-            page.fill('#message','После 14')
-        else:
-            expect(page.locator('#message')).to_be_hidden()
-            expect(page.locator('input[type=file]')).to_have_count(0)
+        page.fill('#message',comment)
+        expect(page.locator('input[type=file]')).to_have_count(0)
         page.locator('[type=submit]').click()
         expect(page.locator('.form-status.success')).to_contain_text('отправлена')
         prefix='audit' if mode=='audit' else 'consultation'
@@ -215,13 +224,40 @@ try:
             assert goals.count(prefix+'_'+suffix)==1, goals
         assert goals.count('audit_form_view')+goals.count('consultation_form_view')==1
         sent=deliveries[-1]
-        assert sent['cta_source']==mode
-        assert isinstance(sent,dict) and 'attachment' not in sent
-        assert sent['phone']==sent['contact']=='89001234567'
-        assert sent['form']==('contact' if mode=='audit' else 'zakupki-consult')
-        assert ('экспресс-аудит' if mode=='audit' else 'После 14') in sent['message']
+        expected = {'source':'iirest.ru', 'form':topic, 'contact':contact}
+        if comment.strip(): expected['message'] = comment.strip()
+        assert sent == expected, sent
+        events=page.evaluate('events')
+        assert all(e[3]['cta_source']==mode for e in events if e[2].startswith(prefix+'_'))
+        analytics = json.dumps(events, ensure_ascii=False)
+        assert contact not in analytics
+        if comment.strip(): assert comment.splitlines()[0] not in analytics
+        expect(page.locator('.form-status')).not_to_contain_text('в указанное время')
+    page.goto(BASE+'/?utm_source=test#audit')
+    expect(page.locator('dialog #audit-hint')).to_be_visible()
+    page.fill('#contact','buyer@example.org')
+    page.fill('#message', 'Я'*1001)
+    expect(page.locator('#message')).to_have_value('Я'*1000)
+    count=len(deliveries)
+    page.locator('[type=submit]').click()
+    expect(page.locator('#consent-error')).not_to_be_empty()
+    assert len(deliveries)==count
+    page.check('[name=consent]')
+    reply='{"ok":false}'
+    page.locator('[type=submit]').click()
+    expect(page.locator('.form-status.error')).to_be_visible()
+    expect(page.locator('#message')).to_have_value('Я'*1000)
+    reply='{"ok":true}'
+    page.locator('[type=submit]').click()
+    expect(page.locator('.form-status.success')).to_be_visible()
+    assert len(deliveries)==count+2
+    assert deliveries[-1]==deliveries[-2]=={
+        'source':'iirest.ru','form':'Бесплатный экспресс-аудит',
+        'contact':'buyer@example.org','message':'Я'*1000
+    }
+    passed('Direct audit link, comment limit, required consent and MAX retry')
     ctx.unroute(webhook,capture_max)
-    passed('Production n8n configuration with intercepted MAX requests without attachments')
+    passed('MAX requests contain only topic, source, one contact and an optional comment')
     ctx.route('**/lead-config.js*', lambda route: route.fulfill(status=200,content_type='application/javascript',body=CONFIG))
     ctx.route('**/lead-form.js*',lambda route:route.abort())
     page.goto(BASE,wait_until='load')
@@ -244,8 +280,7 @@ try:
         expect(page.locator('[name=contact]')).to_be_enabled()
     def fill(contact='test+audit@example.org'):
         page.locator('[name="contact"]').fill(contact)
-        if page.locator('#message').is_visible() and page.locator('#consultation').count():
-            page.locator('#message').fill('Завтра после 15:00')
+        page.locator('#message').fill(question)
         page.locator('[name="consent"]').check()
     def submit(): page.locator('[type=submit]').click()
     fresh();submit()
@@ -262,7 +297,7 @@ try:
         expect(page.locator('.form-status')).to_contain_text('Заявка принята')
         payload=requests[-1]
         assert payload['contact']==contact
-        assert payload['message']=='Завтра после 15:00'
+        assert payload['message']==question
         assert payload['page']=='https://iirest.ru/'
         assert set(payload['utm'])=={'utm_source','utm_campaign'}
         assert len(payload['utm']['utm_campaign'])==200
@@ -357,6 +392,7 @@ try:
         submit()
         expect(page.locator('.form-status.success')).to_be_visible()
         assert previous==requests[-1]
+        assert previous['message']==question
         assert previous['cta_source']==source and previous['form']=='procurement-'+flow
         assert previous['landing_version']==version and previous['page']=='https://iirest.ru'+path
         page.keyboard.press('Escape')

@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="iiRest — персональный закупщик для ресторана">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/geologica.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/css/landing.css?v=20261228-modules">
+<link rel="stylesheet" href="/assets/css/landing.css?v=20261228-comment">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Service",
@@ -71,8 +71,8 @@
   }
 }</script>
 <script src="/assets/js/lead-config.js?v=20261222-metrics" defer></script>
-<script src="/assets/js/procurement.js?v=20261228-modules" defer></script>
-<script src="/assets/js/lead-form.js?v=20261222-metrics" defer></script>
+<script src="/assets/js/procurement.js?v=20261228-comment" defer></script>
+<script src="/assets/js/lead-form.js?v=20261228-comment" defer></script>
 </head>
 <body data-flow="consultation" data-version="procurement-v2">
 <a class="skip-link" href="#main">К основному содержимому</a>
@@ -102,18 +102,16 @@
     <div class="entry"><input id="contact" name="contact" type="text" placeholder="+7… или name@example.ru" required maxlength="120" aria-describedby="contact-error" data-ym-disable-keys>
     </div>
     <div id="contact-error" class="field-error"></div>
-    <div id="callback-time">
-    <label for="message">Удобное время для связи</label>
-    <div class="entry"><input id="message" name="message" type="text" placeholder="Завтра после 15:00" data-ym-disable-keys maxlength="120" required aria-describedby="message-error"></div>
+    <label for="message">Комментарий <span class="hint">(необязательно)</span></label>
+    <div class="entry"><textarea id="message" name="message" rows="3" placeholder="Задайте вопрос, опишите задачу или укажите удобное время для связи" data-ym-disable-keys maxlength="1000" aria-describedby="message-error"></textarea></div>
     <div id="message-error" class="field-error"></div>
-    </div>
     <p id="audit-hint" class="hint" hidden>Свяжемся с вами, уточним задачу и договоримся, какие файлы прислать.</p>
     <label class="agree"><input type="checkbox" name="consent" required aria-describedby="consent-error" data-ym-disable-keys><span>Согласен на <span data-privacy-link>обработку персональных данных</span> для ответа на запрос</span></label>
     <div id="consent-error" class="field-error"></div>
     <button class="button" type="submit">Отправить</button>
   </fieldset>
   <div class="form-status" role="status"></div>
-  <div id="channels" tabindex="-1"><p class="form-fallback">Напишите нам, как и когда с вами лучше связаться.</p><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="form">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="form">dkruglov@outlook.com</a><a href="https://max.ru/u/f9LHodD0cOJpI81NPVc5_l0T62eCSPDfkmxLUmDs4HoEdcl6RTxsCxSdbXw" target="_blank" rel="noopener noreferrer" data-contact="max" data-placement="form">Написать в MAX</a></div></div>
+  <div id="channels" tabindex="-1"><p class="form-fallback">Позвоните или напишите нам, чтобы задать вопрос или обсудить закупки.</p><div class="channels"><a href="tel:+79055173391" data-contact="phone" data-placement="form">+7 (905) 517-33-91</a><a href="mailto:dkruglov@outlook.com" data-contact="email" data-placement="form">dkruglov@outlook.com</a><a href="https://max.ru/u/f9LHodD0cOJpI81NPVc5_l0T62eCSPDfkmxLUmDs4HoEdcl6RTxsCxSdbXw" target="_blank" rel="noopener noreferrer" data-contact="max" data-placement="form">Написать в MAX</a></div></div>
 </form>
     </div>
     <div class="visual">
